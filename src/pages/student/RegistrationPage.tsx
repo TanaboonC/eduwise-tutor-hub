@@ -2,20 +2,18 @@ import { useState } from "react";
 import { StudentLayout } from "@/components/student/StudentLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { 
-  Search, 
-  User, 
-  Clock, 
-  DollarSign,
-  CheckCircle,
-  ShoppingCart,
-  BookOpen,
+import {
+  ArrowUpRight,
+  Check,
+  Clock3,
   CreditCard,
+  History,
+  Layers3,
+  Plus,
+  Search,
+  ShoppingCart,
+  Trash2,
   Wallet,
-  AlertTriangle,
-  Bell,
-  Calendar,
-  Trash2
 } from "lucide-react";
 import {
   Dialog,
@@ -28,112 +26,12 @@ import {
 import { toast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-
-const availableCourses = [
-  {
-    id: 1,
-    name: "ตะลุยโจทย์ปัญหา ม.4",
-    teacher: "อ.ประเสริฐ ศิริวัน",
-    price: 15000,
-    duration: "3 เดือน",
-    description: "คอร์สฝึกทำโจทย์ปัญหาครบทุกวิชา: คณิต วิทย์ อังกฤษ",
-    subjects: [
-      { id: "math", name: "คณิตศาสตร์", price: 5000 },
-      { id: "science", name: "วิทยาศาสตร์", price: 5000 },
-      { id: "english", name: "ภาษาอังกฤษ", price: 5000 },
-    ],
-    rating: 4.9,
-    students: 120,
-    features: ["เรียนสด", "ทดสอบประจำสัปดาห์", "ติวเดี่ยว 1-on-1"],
-    color: "bg-primary"
-  },
-  {
-    id: 2,
-    name: "ติวเข้มเนื้อหา ม.4",
-    teacher: "อ.นารี ทวีพงษ์",
-    price: 18000,
-    duration: "4 เดือน",
-    description: "คอร์สติวเข้มเนื้อหาเต็มรูปแบบ: คณิต วิทย์ อังกฤษ",
-    subjects: [
-      { id: "math", name: "คณิตศาสตร์", price: 6000 },
-      { id: "science", name: "วิทยาศาสตร์", price: 6000 },
-      { id: "english", name: "ภาษาอังกฤษ", price: 6000 },
-    ],
-    rating: 4.8,
-    students: 85,
-    features: ["ปฏิบัติการทดลอง", "ประเมินรายสัปดาห์", "เอกสารประกอบ"],
-    color: "bg-info"
-  },
-];
-
-const getNextDemoCutoffDate = (day: number, monthsAhead = 0) => {
-  const now = new Date();
-  const startingMonth = now.getMonth() + monthsAhead;
-  const getCutoff = (year: number, month: number) =>
-    new Date(year, month, Math.min(day, new Date(year, month + 1, 0).getDate()));
-  let cutoff = getCutoff(now.getFullYear(), startingMonth);
-  if (cutoff < now) cutoff = getCutoff(now.getFullYear(), startingMonth + 1);
-  return `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
-};
-
-const demoCutoffDate = getNextDemoCutoffDate(25);
-
-// Registration history with payment types and installment details
-const registrationHistory = [
-  { 
-    id: 1, 
-    course: "ตะลุยโจทย์ปัญหา ม.4",
-    date: "2023-08-15", 
-    status: "กำลังเรียน", 
-    amount: 15000,
-    paymentType: "full" as const, // ชำระเต็มจำนวน
-    totalPaid: 15000,
-    installments: null
-  },
-  { 
-    id: 2, 
-    course: "ติวเข้มเนื้อหา ม.4",
-    date: "2023-08-15", 
-    status: "กำลังเรียน", 
-    amount: 18000,
-    paymentType: "installment3" as const, // ผ่อน 3 งวด
-    totalPaid: 12000, // ชำระแล้ว 2 งวด
-    installments: [
-      { installment: 1, amount: 6000, status: "paid", paidDate: "2023-08-15", dueDate: "2023-08-15" },
-      { installment: 2, amount: 6000, status: "paid", paidDate: "2023-09-15", dueDate: "2023-09-15" },
-      { installment: 3, amount: 6000, status: "due", paidDate: null, dueDate: demoCutoffDate }
-    ]
-  },
-  { 
-    id: 3, 
-    course: "ตะลุยโจทย์ปัญหา ม.4",
-    date: "2023-08-20", 
-    status: "กำลังเรียน", 
-    amount: 15000,
-    paymentType: "installment6" as const, // ผ่อน 6 งวด
-    totalPaid: 5000, // ชำระแล้ว 2 งวด
-    installments: [
-      { installment: 1, amount: 2500, status: "paid", paidDate: "2023-08-20", dueDate: "2023-08-20" },
-      { installment: 2, amount: 2500, status: "paid", paidDate: "2023-09-20", dueDate: "2023-09-20" },
-      { installment: 3, amount: 2500, status: "pending", paidDate: null, dueDate: demoCutoffDate },
-      { installment: 4, amount: 2500, status: "pending", paidDate: null, dueDate: getNextDemoCutoffDate(25, 1) },
-      { installment: 5, amount: 2500, status: "pending", paidDate: null, dueDate: getNextDemoCutoffDate(25, 2) },
-      { installment: 6, amount: 2500, status: "pending", paidDate: null, dueDate: getNextDemoCutoffDate(25, 3) }
-    ]
-  },
-  { 
-    id: 4, 
-    course: "ติวเข้มเนื้อหา ม.4",
-    date: "2023-09-01", 
-    status: "กำลังเรียน", 
-    amount: 18000,
-    paymentType: "full" as const,
-    totalPaid: 18000,
-    installments: null
-  },
-];
+import { availableCourses, type Course, type CourseSubject } from "@/data/courseCatalog";
+import { RegistrationHistoryDialog } from "@/components/student/registration/RegistrationHistoryDialog";
+import { SubjectDetailsDialog, type SubjectSelection } from "@/components/student/registration/SubjectDetailsDialog";
 
 type PaymentOption = "full" | "installment3" | "installment6";
+type InstallmentGrouping = "combined" | "subject";
 
 type CartItem = {
   courseId: number;
@@ -141,24 +39,23 @@ type CartItem = {
   subjectId: string;
   subjectName: string;
   price: number;
+  image: string;
+  imageAlt: string;
 };
-
-type InstallmentGrouping = "combined" | "subject";
 
 export default function RegistrationPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [showCartDialog, setShowCartDialog] = useState(false);
+  const [showHistoryDialog, setShowHistoryDialog] = useState(false);
   const [showCheckoutDialog, setShowCheckoutDialog] = useState(false);
+  const [selectedSubject, setSelectedSubject] = useState<SubjectSelection | null>(null);
   const [paymentOption, setPaymentOption] = useState<PaymentOption>("full");
   const [installmentGrouping, setInstallmentGrouping] = useState<InstallmentGrouping>("combined");
   const [installmentCount, setInstallmentCount] = useState<3 | 6>(3);
-  const [cancelCourse, setCancelCourse] = useState<typeof availableCourses[number] | null>(null);
-  const [cancelSubjectId, setCancelSubjectId] = useState("");
-  const [cancelledSubjects, setCancelledSubjects] = useState<string[]>([]);
 
-  const filteredCourses = availableCourses.filter(course =>
-    course.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    course.teacher.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredCourses = availableCourses.filter((course) =>
+    course.name.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const cartTotal = cart.reduce((sum, item) => sum + item.price, 0);
@@ -167,15 +64,19 @@ export default function RegistrationPage() {
     return Array.from({ length: count }, (_, index) => regularAmount + (index < price % count ? 1 : 0));
   };
 
-  const addSubjectToCart = (course: typeof availableCourses[number], subject: typeof availableCourses[number]["subjects"][number]) => {
-    const alreadyAdded = cart.some(item => item.courseId === course.id && item.subjectId === subject.id);
-    if (alreadyAdded) return;
-    setCart(current => [...current, {
+  const isInCart = (courseId: number, subjectId: string) =>
+    cart.some((item) => item.courseId === courseId && item.subjectId === subjectId);
+
+  const addSubjectToCart = (course: Course, subject: CourseSubject) => {
+    if (isInCart(course.id, subject.id)) return;
+    setCart((current) => [...current, {
       courseId: course.id,
       courseName: course.name,
       subjectId: subject.id,
       subjectName: subject.name,
       price: subject.price,
+      image: subject.image,
+      imageAlt: subject.imageAlt,
     }]);
     toast({
       title: "เพิ่มรายวิชาในตะกร้าแล้ว",
@@ -183,18 +84,24 @@ export default function RegistrationPage() {
     });
   };
 
-  const addWholeCourseToCart = (course: typeof availableCourses[number]) => {
+  const addWholeCourseToCart = (course: Course) => {
     const newItems = course.subjects
-      .filter(subject => !cart.some(item => item.courseId === course.id && item.subjectId === subject.id))
-      .map(subject => ({
+      .filter((subject) => !isInCart(course.id, subject.id))
+      .map((subject) => ({
         courseId: course.id,
         courseName: course.name,
         subjectId: subject.id,
         subjectName: subject.name,
         price: subject.price,
+        image: subject.image,
+        imageAlt: subject.imageAlt,
       }));
-    if (newItems.length) setCart(current => [...current, ...newItems]);
+    if (newItems.length) setCart((current) => [...current, ...newItems]);
     toast({ title: newItems.length ? "เพิ่มทั้งคอร์สในตะกร้าแล้ว" : "คอร์สนี้อยู่ในตะกร้าแล้ว" });
+  };
+
+  const removeFromCart = (item: CartItem) => {
+    setCart((current) => current.filter((entry) => entry.courseId !== item.courseId || entry.subjectId !== item.subjectId));
   };
 
   const handleCheckoutAttempt = () => {
@@ -204,23 +111,9 @@ export default function RegistrationPage() {
     });
   };
 
-  const openCancelSubjectDialog = (courseName: string) => {
-    const course = availableCourses.find(item => item.name === courseName);
-    if (!course) return;
-    setCancelCourse(course);
-    setCancelSubjectId(course.subjects.find(subject => !cancelledSubjects.includes(`${course.id}-${subject.id}`))?.id ?? "");
-  };
-
-  const handleDemoCancelSubject = () => {
-    if (!cancelCourse || !cancelSubjectId) return;
-    const subject = cancelCourse.subjects.find(item => item.id === cancelSubjectId);
-    const key = `${cancelCourse.id}-${cancelSubjectId}`;
-    setCancelledSubjects(current => current.includes(key) ? current : [...current, key]);
-    toast({
-      title: "ส่งคำขอยกเลิกรายวิชาตัวอย่างแล้ว",
-      description: `${subject?.name} · เรียนได้ถึงวันตัดยอดของเดือนที่ชำระแล้ว จากนั้นระบบจริงจึงปิดสิทธิ์`,
-    });
-    setCancelCourse(null);
+  const openCheckout = () => {
+    setShowCartDialog(false);
+    setShowCheckoutDialog(true);
   };
 
   return (
@@ -231,349 +124,200 @@ export default function RegistrationPage() {
       <div className="mb-6 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm text-muted-foreground">
         ต้นแบบตะกร้าทดลอง: ราคาตามตัวอย่าง ยังไม่มีการตัดเงินจริงหรือบันทึกคำสั่งซื้อ เมื่อเชื่อมระบบจริงจะแสดงเฉพาะช่องทางชำระเงินที่เปิดใช้แล้ว
       </div>
-      {/* Search and Filter */}
-      <div className="flex flex-col sm:flex-row gap-4 mb-8">
+
+      <div className="mb-8 flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="ค้นหาคอร์ส..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10"
+            onChange={(event) => setSearchQuery(event.target.value)}
+            className="h-11 bg-card pl-10"
           />
+        </div>
+        <div className="flex items-center justify-between gap-2 sm:justify-end">
+          <Button variant="outline" className="h-11 bg-card" onClick={() => setShowHistoryDialog(true)}>
+            <History className="mr-2 h-4 w-4" />
+            ประวัติการลงทะเบียนและชำระเงิน
+          </Button>
+          <div className="relative shrink-0">
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-11 w-11 bg-card"
+              aria-label={`เปิดตะกร้า มี ${cart.length} รายวิชา`}
+              onClick={() => setShowCartDialog(true)}
+            >
+              <ShoppingCart className="h-5 w-5" />
+            </Button>
+            {cart.length > 0 && (
+              <span
+                aria-live="polite"
+                className="pointer-events-none absolute -right-2 -top-2 rounded-full bg-destructive px-2 py-0.5 text-[11px] font-bold leading-5 text-destructive-foreground shadow-sm"
+              >
+                {cart.length} วิชา
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-6 mb-8 items-start">
-        <section className="space-y-4" aria-label="รายการคอร์สที่เลือกซื้อได้">
-          <div>
-            <h2 className="text-xl font-bold text-foreground">เลือกคอร์สและรายวิชา</h2>
-            <p className="text-sm text-muted-foreground mt-1">เลือกทั้งคอร์ส หรือเพิ่มเฉพาะวิชาที่สนใจลงตะกร้า</p>
-          </div>
-          {filteredCourses.map(course => (
-            <div key={course.id} className="bg-card border border-border rounded-2xl p-5 shadow-soft">
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                <div>
-                  <h3 className="text-lg font-bold text-foreground">{course.name}</h3>
-                  <p className="text-sm text-muted-foreground mt-1">{course.description}</p>
-                  <p className="text-sm text-muted-foreground mt-2">ผู้สอน: {course.teacher} · ระยะเวลา {course.duration}</p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="text-right">
-                    <p className="text-xs text-muted-foreground">ทั้งคอร์ส</p>
-                    <p className="font-bold text-primary">฿{course.price.toLocaleString()}</p>
-                  </div>
-                  <Button onClick={() => addWholeCourseToCart(course)}>
-                    <ShoppingCart className="h-4 w-4 mr-2" />เพิ่มทั้งคอร์ส
-                  </Button>
+      <main className="space-y-6">
+        <div>
+          <h2 className="text-xl font-bold text-foreground">เลือกคอร์สและรายวิชา</h2>
+          <p className="mt-1 text-sm text-muted-foreground">กดที่รายวิชาเพื่อดูรายละเอียดและเนื้อหาการสอนครบทุก EP</p>
+        </div>
+
+        {filteredCourses.map((course) => (
+          <section key={course.id} className="rounded-2xl border border-border bg-card p-5 shadow-soft sm:p-6" aria-label={course.name}>
+            <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+              <div className="max-w-3xl">
+                <h3 className="text-xl font-bold text-foreground">{course.name}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{course.description}</p>
+                <p className="mt-2 text-sm text-muted-foreground">ผู้สอน: {course.teacher} · ระยะเวลา {course.duration}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {course.features.map((feature) => (
+                    <span key={feature} className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">{feature}</span>
+                  ))}
                 </div>
               </div>
-              <div className="grid sm:grid-cols-3 gap-3 mt-5">
-                {course.subjects.map(subject => {
-                  const inCart = cart.some(item => item.courseId === course.id && item.subjectId === subject.id);
-                  return (
-                    <div key={subject.id} className="rounded-xl border border-border bg-muted/20 p-4 flex flex-col gap-3">
-                      <div>
-                        <p className="font-semibold text-foreground">{subject.name}</p>
-                        <p className="text-sm text-primary font-bold mt-1">฿{subject.price.toLocaleString()}</p>
-                      </div>
-                      <Button size="sm" variant={inCart ? "secondary" : "outline"} disabled={inCart} onClick={() => addSubjectToCart(course, subject)}>
-                        {inCart ? "อยู่ในตะกร้าแล้ว" : "เพิ่มรายวิชา"}
-                      </Button>
-                    </div>
-                  );
-                })}
+              <div className="flex items-center justify-between gap-4 xl:justify-end">
+                <div className="xl:text-right">
+                  <p className="text-xs text-muted-foreground">ทั้งคอร์ส 3 วิชา</p>
+                  <p className="text-xl font-bold text-primary">฿{course.price.toLocaleString()}</p>
+                </div>
+                <Button onClick={() => addWholeCourseToCart(course)}>
+                  <Plus className="mr-2 h-4 w-4" />เพิ่มทั้งคอร์ส
+                </Button>
               </div>
             </div>
-          ))}
-          {!filteredCourses.length && <p className="text-center text-muted-foreground py-10">ไม่พบคอร์สที่ค้นหา</p>}
-          <p className="text-xs text-muted-foreground">ราคาและรายการคอร์สที่แสดงเป็นข้อมูลตัวอย่างสำหรับออกแบบหน้าจอ ยังไม่ใช่ราคาขายที่ยืนยันแล้ว</p>
-        </section>
 
-        <aside className="bg-card border border-border rounded-2xl shadow-soft overflow-hidden lg:sticky lg:top-6">
-          <div className="p-5 border-b border-border flex items-center justify-between">
-            <h2 className="font-bold text-foreground flex items-center gap-2"><ShoppingCart className="h-5 w-5 text-primary" />ตะกร้าของฉัน</h2>
-            <span className="text-sm text-muted-foreground">{cart.length} วิชา</span>
-          </div>
+            <div className="mt-6 grid gap-4 md:grid-cols-3">
+              {course.subjects.map((subject) => {
+                const inCart = isInCart(course.id, subject.id);
+                return (
+                  <article key={subject.id} className="group flex overflow-hidden rounded-2xl border border-border bg-card shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card">
+                    <div className="flex w-full flex-col">
+                      <button
+                        type="button"
+                        className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        onClick={() => setSelectedSubject({ course, subject })}
+                        aria-label={`ดูรายละเอียดวิชา${subject.name} ในคอร์ส${course.name}`}
+                      >
+                        <div className="relative aspect-[16/9] overflow-hidden bg-muted">
+                          <img
+                            src={subject.image}
+                            alt={subject.imageAlt}
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                          <span className="absolute right-3 top-3 rounded-full bg-card/95 px-3 py-1 text-xs font-bold text-card-foreground shadow-sm">
+                            {subject.lessons.length} EP
+                          </span>
+                        </div>
+                        <div className="p-4 pb-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <h4 className="text-lg font-bold text-foreground">{subject.name}</h4>
+                            <ArrowUpRight className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                          </div>
+                          <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-muted-foreground">{subject.shortDescription}</p>
+                          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                            <span className="inline-flex items-center gap-1.5"><Layers3 className="h-3.5 w-3.5 text-primary" />ทั้งหมด {subject.lessons.length} EP</span>
+                            <span className="inline-flex items-center gap-1.5"><Clock3 className="h-3.5 w-3.5 text-primary" />45 นาที/EP</span>
+                          </div>
+                          <p className="mt-3 text-sm font-semibold text-primary">ดูรายละเอียดและเนื้อหาการสอน</p>
+                        </div>
+                      </button>
+                      <div className="mt-auto flex items-center justify-between gap-3 border-t border-border p-4">
+                        <p className="text-lg font-bold text-foreground">฿{subject.price.toLocaleString()}</p>
+                        <Button size="sm" variant={inCart ? "secondary" : "outline"} disabled={inCart} onClick={() => addSubjectToCart(course, subject)}>
+                          {inCart ? <Check className="mr-1.5 h-3.5 w-3.5" /> : <Plus className="mr-1.5 h-3.5 w-3.5" />}
+                          {inCart ? "เพิ่มแล้ว" : "เพิ่มรายวิชา"}
+                        </Button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+
+        {!filteredCourses.length && <p className="py-10 text-center text-muted-foreground">ไม่พบคอร์สที่ค้นหา</p>}
+        <p className="text-xs text-muted-foreground">ราคาและรายการคอร์สที่แสดงเป็นข้อมูลตัวอย่างสำหรับออกแบบหน้าจอ ยังไม่ใช่ราคาขายที่ยืนยันแล้ว</p>
+      </main>
+
+      <Dialog open={showCartDialog} onOpenChange={setShowCartDialog}>
+        <DialogContent className="max-w-xl bg-card">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><ShoppingCart className="h-5 w-5 text-primary" />ตะกร้าของฉัน</DialogTitle>
+            <DialogDescription>{cart.length ? `เลือกไว้ ${cart.length} รายวิชา ตรวจสอบรายการก่อนเลือกแผนชำระเงิน` : "รายวิชาที่เลือกจะแสดงที่นี่"}</DialogDescription>
+          </DialogHeader>
           {cart.length ? (
             <>
-              <div className="p-4 space-y-3 max-h-[440px] overflow-y-auto">
-                {cart.map(item => (
-                  <div key={`${item.courseId}-${item.subjectId}`} className="flex items-start justify-between gap-3 border-b border-border last:border-0 pb-3 last:pb-0">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-foreground">{item.subjectName}</p>
-                      <p className="text-xs text-muted-foreground truncate">{item.courseName}</p>
-                      <p className="text-sm font-bold mt-1">฿{item.price.toLocaleString()}</p>
+              <div className="max-h-[45vh] space-y-3 overflow-y-auto pr-1">
+                {cart.map((item) => (
+                  <div key={`${item.courseId}-${item.subjectId}`} className="flex items-center gap-3 rounded-xl border border-border p-3">
+                    <img src={item.image} alt="" className="h-14 w-20 shrink-0 rounded-lg object-cover" />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-foreground">{item.subjectName}</p>
+                      <p className="truncate text-xs text-muted-foreground">{item.courseName}</p>
+                      <p className="mt-1 text-sm font-bold text-foreground">฿{item.price.toLocaleString()}</p>
                     </div>
-                    <Button variant="ghost" size="icon" aria-label={`นำ ${item.subjectName} ออกจากตะกร้า`} onClick={() => setCart(current => current.filter(entry => entry.courseId !== item.courseId || entry.subjectId !== item.subjectId))}>
+                    <Button variant="ghost" size="icon" aria-label={`นำ ${item.subjectName} ออกจากตะกร้า`} onClick={() => removeFromCart(item)}>
                       <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
                   </div>
                 ))}
               </div>
-              <div className="p-5 bg-muted/30 border-t border-border">
-                <div className="flex justify-between font-bold mb-4"><span>รวมทั้งหมด</span><span className="text-primary">฿{cartTotal.toLocaleString()}</span></div>
-                <Button className="w-full" onClick={() => setShowCheckoutDialog(true)}>ตรวจสอบรูปแบบชำระเงิน</Button>
+              <div className="rounded-xl border border-border bg-muted/30 p-4">
+                <div className="flex items-center justify-between"><span className="text-sm text-muted-foreground">รวม {cart.length} รายวิชา</span><span className="text-sm text-muted-foreground">ยอดรวม</span></div>
+                <div className="mt-1 flex items-center justify-between"><span className="font-bold text-foreground">ทั้งหมด</span><span className="text-2xl font-bold text-primary">฿{cartTotal.toLocaleString()}</span></div>
               </div>
+              <DialogFooter>
+                <Button className="w-full" size="lg" onClick={openCheckout}><Wallet className="mr-2 h-4 w-4" />เลือกรูปแบบชำระเงิน</Button>
+              </DialogFooter>
             </>
           ) : (
-            <div className="p-8 text-center">
-              <ShoppingCart className="h-8 w-8 mx-auto text-muted-foreground/50" />
-              <p className="text-sm text-muted-foreground mt-3">ยังไม่มีรายวิชาในตะกร้า</p>
-              <p className="text-xs text-muted-foreground mt-1">เพิ่มรายวิชาหรือเลือกทั้งคอร์สเพื่อเริ่มต้น</p>
+            <div className="py-8 text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-muted"><ShoppingCart className="h-7 w-7 text-muted-foreground" /></div>
+              <p className="mt-4 font-semibold text-foreground">ยังไม่มีรายวิชาในตะกร้า</p>
+              <p className="mt-1 text-sm text-muted-foreground">เลือกทั้งคอร์สหรือเพิ่มเฉพาะวิชาที่สนใจ</p>
+              <Button variant="outline" className="mt-5" onClick={() => setShowCartDialog(false)}>เลือกรายวิชา</Button>
             </div>
           )}
-        </aside>
-      </div>
+        </DialogContent>
+      </Dialog>
 
-      {/* Payment Alert Notification */}
-      {registrationHistory.some(item => 
-        item.installments?.some(inst => inst.status === "due")
-      ) && (
-        <div className="bg-destructive/10 border border-destructive/30 rounded-2xl p-4 mb-6">
-          <div className="flex items-start gap-3">
-            <div className="p-2 bg-destructive/20 rounded-full">
-              <Bell className="h-5 w-5 text-destructive" />
-            </div>
-            <div className="flex-1">
-              <h4 className="font-bold text-destructive flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4" />
-                แจ้งเตือน: ใกล้ถึงกำหนดชำระ
-              </h4>
-              <div className="mt-2 space-y-2">
-                {registrationHistory.filter(item => 
-                  item.installments?.some(inst => inst.status === "due")
-                ).map(item => {
-                  const dueInstallment = item.installments?.find(inst => inst.status === "due");
-                  const enrolledCourse = availableCourses.find(course => course.name === item.course);
-                  const allCancellationRequestsSent = !!enrolledCourse?.subjects.length && enrolledCourse.subjects.every(subject => cancelledSubjects.includes(`${enrolledCourse.id}-${subject.id}`));
-                  return (
-                    <div key={item.id} className="bg-card/50 rounded-lg p-3 border border-destructive/20">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="font-medium text-foreground">{item.course}</p>
-                          <p className="text-sm text-destructive">
-                            งวดที่ {dueInstallment?.installment} - ครบกำหนด {new Date(dueInstallment?.dueDate || "").toLocaleDateString('th-TH')}
-                          </p>
-                        </div>
-                        <div className="text-right space-y-1">
-                          <p className="text-lg font-bold text-destructive">
-                            ฿{dueInstallment?.amount.toLocaleString()}
-                          </p>
-                          <Button size="sm" variant="destructive" className="mt-1" onClick={() => toast({ title: "การชำระยังเป็นตัวอย่าง", description: "Checkout ยังไม่สร้างรายการชำระเงินจริงในต้นแบบนี้" })}>
-                            <CreditCard className="h-3 w-3 mr-1" />
-                            ชำระงวดนี้ (ต้นแบบ)
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="block ml-auto mt-1"
-                            disabled={allCancellationRequestsSent}
-                            onClick={() => openCancelSubjectDialog(item.course)}
-                          >
-                            {allCancellationRequestsSent ? "ส่งคำขอยกเลิกครบแล้ว" : cancelledSubjects.some(key => key.startsWith(`${enrolledCourse?.id ?? ""}-`)) ? "ยกเลิกรายวิชาอื่น" : "ยกเลิกรายวิชา"}
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Registration History */}
-      <div className="bg-card rounded-2xl shadow-soft border border-border overflow-hidden">
-        <div className="p-4 border-b border-border bg-muted/30">
-          <h3 className="font-bold text-foreground flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-primary" />
-            ประวัติการลงทะเบียนและการชำระเงิน
-          </h3>
-        </div>
-        
-        <div className="divide-y divide-border">
-          {registrationHistory.map((item) => {
-            const remainingAmount = item.amount - item.totalPaid;
-            const paidInstallments = item.installments?.filter(inst => inst.status === "paid").length || 0;
-            const totalInstallments = item.installments?.length || 0;
-            const hasDuePayment = item.installments?.some(inst => inst.status === "due");
-            
-            return (
-              <div key={item.id} className={`p-4 ${hasDuePayment ? "bg-destructive/5" : ""}`}>
-                {/* Course Header */}
-                <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <h4 className="font-bold text-foreground">{item.course}</h4>
-                    <p className="text-sm text-muted-foreground">
-                      ลงทะเบียน: {new Date(item.date).toLocaleDateString('th-TH')}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <span className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full ${
-                      item.paymentType === "full" 
-                        ? "bg-success/10 text-success" 
-                        : "bg-info/10 text-info"
-                    }`}>
-                      {item.paymentType === "full" ? (
-                        <>
-                          <CheckCircle className="h-3 w-3" />
-                          ชำระเต็มจำนวน
-                        </>
-                      ) : (
-                        <>
-                          <Calendar className="h-3 w-3" />
-                          ผ่อนชำระ {totalInstallments} งวด
-                        </>
-                      )}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Payment Summary */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
-                  <div className="bg-muted/30 rounded-lg p-2">
-                    <p className="text-xs text-muted-foreground">ราคาคอร์ส</p>
-                    <p className="font-bold text-foreground">฿{item.amount.toLocaleString()}</p>
-                  </div>
-                  <div className="bg-success/10 rounded-lg p-2">
-                    <p className="text-xs text-muted-foreground">ชำระแล้ว</p>
-                    <p className="font-bold text-success">฿{item.totalPaid.toLocaleString()}</p>
-                  </div>
-                  <div className={`rounded-lg p-2 ${remainingAmount > 0 ? "bg-destructive/10" : "bg-success/10"}`}>
-                    <p className="text-xs text-muted-foreground">ยอดค้างชำระ</p>
-                    <p className={`font-bold ${remainingAmount > 0 ? "text-destructive" : "text-success"}`}>
-                      ฿{remainingAmount.toLocaleString()}
-                    </p>
-                  </div>
-                  <div className="bg-muted/30 rounded-lg p-2">
-                    <p className="text-xs text-muted-foreground">สถานะ</p>
-                    <span className="inline-flex items-center gap-1 text-success text-sm font-medium">
-                      <CheckCircle className="h-3 w-3" />
-                      {item.status}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Installment Details (if applicable) */}
-                {item.installments && (
-                  <div className="border border-border rounded-lg overflow-hidden">
-                    <div className="bg-muted/50 px-3 py-2 text-xs font-semibold text-muted-foreground grid grid-cols-4">
-                      <span>งวดที่</span>
-                      <span>กำหนดชำระ</span>
-                      <span>สถานะ</span>
-                      <span className="text-right">จำนวนเงิน</span>
-                    </div>
-                    {item.installments.map((inst) => (
-                      <div 
-                        key={inst.installment} 
-                        className={`px-3 py-2 text-sm grid grid-cols-4 items-center border-t border-border ${
-                          inst.status === "due" ? "bg-destructive/10" : 
-                          inst.status === "paid" ? "bg-success/5" : ""
-                        }`}
-                      >
-                        <span className="font-medium text-foreground">
-                          งวดที่ {inst.installment}
-                        </span>
-                        <span className="text-muted-foreground text-xs">
-                          {new Date(inst.dueDate).toLocaleDateString('th-TH')}
-                        </span>
-                        <span>
-                          {inst.status === "paid" ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-success/20 text-success text-xs rounded-full">
-                              <CheckCircle className="h-3 w-3" />
-                              ชำระแล้ว
-                            </span>
-                          ) : inst.status === "due" ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-destructive/20 text-destructive text-xs rounded-full animate-pulse">
-                              <AlertTriangle className="h-3 w-3" />
-                              เตือนล่วงหน้า
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-muted text-muted-foreground text-xs rounded-full">
-                              <Clock className="h-3 w-3" />
-                              รอชำระ
-                            </span>
-                          )}
-                        </span>
-                        <span className={`text-right font-medium ${
-                          inst.status === "due" ? "text-destructive" : 
-                          inst.status === "paid" ? "text-success" : "text-foreground"
-                        }`}>
-                          ฿{inst.amount.toLocaleString()}
-                        </span>
-                      </div>
-                    ))}
-                    
-                    {/* Progress Bar */}
-                    <div className="px-3 py-2 bg-muted/30 border-t border-border">
-                      <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-                        <span>ความคืบหน้าการชำระ</span>
-                        <span>{paidInstallments}/{totalInstallments} งวด</span>
-                      </div>
-                      <div className="h-2 bg-muted rounded-full overflow-hidden">
-                        <div 
-                          className="h-full bg-success rounded-full transition-all"
-                          style={{ width: `${(paidInstallments / totalInstallments) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Full Payment Badge */}
-                {item.paymentType === "full" && (
-                  <div className="bg-success/10 rounded-lg p-3 flex items-center gap-2">
-                    <CheckCircle className="h-5 w-5 text-success" />
-                    <div>
-                      <p className="font-medium text-success">ชำระเต็มจำนวนเรียบร้อย</p>
-                      <p className="text-xs text-muted-foreground">ไม่มียอดค้างชำระ</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Cart payment plan preview; actual payment is intentionally disabled while student records are examples. */}
       <Dialog open={showCheckoutDialog} onOpenChange={setShowCheckoutDialog}>
-        <DialogContent className="bg-card max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto bg-card">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Wallet className="h-5 w-5 text-primary" />
-              สรุปรายการและเลือกแผนชำระ
-            </DialogTitle>
-            <DialogDescription>
-              ตรวจสอบรายวิชาและยอดก่อนดำเนินการ
-            </DialogDescription>
+            <DialogTitle className="flex items-center gap-2"><Wallet className="h-5 w-5 text-primary" />สรุปรายการและเลือกแผนชำระ</DialogTitle>
+            <DialogDescription>ตรวจสอบรายวิชาและยอดก่อนดำเนินการ</DialogDescription>
           </DialogHeader>
-          
+
           {!!cart.length && (
             <div className="space-y-4">
-              <div className="rounded-xl border border-border divide-y divide-border">
-                {cart.map(item => (
+              <div className="divide-y divide-border rounded-xl border border-border">
+                {cart.map((item) => (
                   <div key={`checkout-${item.courseId}-${item.subjectId}`} className="flex justify-between gap-4 p-3 text-sm">
                     <span><span className="font-semibold">{item.subjectName}</span><span className="block text-xs text-muted-foreground">{item.courseName}</span></span>
-                    <span className="font-semibold whitespace-nowrap">฿{item.price.toLocaleString()}</span>
+                    <span className="whitespace-nowrap font-semibold">฿{item.price.toLocaleString()}</span>
                   </div>
                 ))}
                 <div className="flex justify-between p-3 font-bold"><span>ยอดรวม</span><span className="text-primary">฿{cartTotal.toLocaleString()}</span></div>
               </div>
 
-              <RadioGroup value={paymentOption} onValueChange={value => {
+              <RadioGroup value={paymentOption} onValueChange={(value) => {
                 setPaymentOption(value as PaymentOption);
                 if (value === "installment3") setInstallmentCount(3);
                 if (value === "installment6") setInstallmentCount(6);
-              }} className="grid sm:grid-cols-3 gap-3">
+              }} className="grid gap-3 sm:grid-cols-3">
                 {([
                   { value: "full", title: "ชำระครั้งเดียว", note: "ชำระยอดรวมทั้งหมด" },
                   { value: "installment3", title: "ผ่อน 3 งวด", note: "แบ่งชำระ 3 เดือน" },
                   { value: "installment6", title: "ผ่อน 6 งวด", note: "แบ่งชำระ 6 เดือน" },
-                ] as const).map(option => (
-                  <Label key={option.value} htmlFor={`cart-${option.value}`} className={`flex gap-3 items-start p-3 rounded-xl border-2 cursor-pointer ${paymentOption === option.value ? "border-primary bg-primary/5" : "border-border"}`}>
+                ] as const).map((option) => (
+                  <Label key={option.value} htmlFor={`cart-${option.value}`} className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3 ${paymentOption === option.value ? "border-primary bg-primary/5" : "border-border"}`}>
                     <RadioGroupItem value={option.value} id={`cart-${option.value}`} className="mt-1" />
                     <span><span className="block font-semibold">{option.title}</span><span className="text-xs text-muted-foreground">{option.note}</span></span>
                   </Label>
@@ -583,28 +327,20 @@ export default function RegistrationPage() {
               {paymentOption !== "full" && (
                 <div className="space-y-3 rounded-xl border border-border p-4">
                   <p className="text-sm font-semibold">จำนวนงวด</p>
-                  <RadioGroup value={String(installmentCount)} onValueChange={value => setInstallmentCount(Number(value) as 3 | 6)} className="grid grid-cols-2 gap-3">
-                    <Label htmlFor="term-3" className={`flex gap-3 items-center p-3 rounded-lg border cursor-pointer ${installmentCount === 3 ? "border-primary bg-primary/5" : "border-border"}`}>
-                      <RadioGroupItem id="term-3" value="3" /><span>3 งวด</span>
-                    </Label>
-                    <Label htmlFor="term-6" className={`flex gap-3 items-center p-3 rounded-lg border cursor-pointer ${installmentCount === 6 ? "border-primary bg-primary/5" : "border-border"}`}>
-                      <RadioGroupItem id="term-6" value="6" /><span>6 งวด</span>
-                    </Label>
+                  <RadioGroup value={String(installmentCount)} onValueChange={(value) => setInstallmentCount(Number(value) as 3 | 6)} className="grid grid-cols-2 gap-3">
+                    <Label htmlFor="term-3" className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 ${installmentCount === 3 ? "border-primary bg-primary/5" : "border-border"}`}><RadioGroupItem id="term-3" value="3" /><span>3 งวด</span></Label>
+                    <Label htmlFor="term-6" className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 ${installmentCount === 6 ? "border-primary bg-primary/5" : "border-border"}`}><RadioGroupItem id="term-6" value="6" /><span>6 งวด</span></Label>
                   </RadioGroup>
                   <p className="font-semibold">วิธีแบ่งยอด</p>
-                  <RadioGroup value={installmentGrouping} onValueChange={value => setInstallmentGrouping(value as InstallmentGrouping)} className="grid sm:grid-cols-2 gap-3">
-                    <Label htmlFor="combined-plan" className={`flex gap-3 items-center p-3 rounded-lg border cursor-pointer ${installmentGrouping === "combined" ? "border-primary bg-primary/5" : "border-border"}`}>
-                      <RadioGroupItem id="combined-plan" value="combined" /><span>ผ่อนรวมทั้งตะกร้า</span>
-                    </Label>
-                    <Label htmlFor="subject-plan" className={`flex gap-3 items-center p-3 rounded-lg border cursor-pointer ${installmentGrouping === "subject" ? "border-primary bg-primary/5" : "border-border"}`}>
-                      <RadioGroupItem id="subject-plan" value="subject" /><span>แยกผ่อนรายวิชา</span>
-                    </Label>
+                  <RadioGroup value={installmentGrouping} onValueChange={(value) => setInstallmentGrouping(value as InstallmentGrouping)} className="grid gap-3 sm:grid-cols-2">
+                    <Label htmlFor="combined-plan" className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 ${installmentGrouping === "combined" ? "border-primary bg-primary/5" : "border-border"}`}><RadioGroupItem id="combined-plan" value="combined" /><span>ผ่อนรวมทั้งตะกร้า</span></Label>
+                    <Label htmlFor="subject-plan" className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 ${installmentGrouping === "subject" ? "border-primary bg-primary/5" : "border-border"}`}><RadioGroupItem id="subject-plan" value="subject" /><span>แยกผ่อนรายวิชา</span></Label>
                   </RadioGroup>
                   <p className="text-xs text-muted-foreground">กำหนดชำระแต่ละงวดจะเป็นไปตามรอบที่ Mentor ตั้งค่า</p>
                 </div>
               )}
 
-              <div className="rounded-xl bg-muted/40 border border-border p-4 space-y-3">
+              <div className="space-y-3 rounded-xl border border-border bg-muted/40 p-4">
                 <h4 className="font-semibold">กำหนดชำระตัวอย่าง</h4>
                 {paymentOption === "full" ? (
                   <div className="flex justify-between font-semibold"><span>ชำระครั้งเดียว</span><span className="text-primary">฿{cartTotal.toLocaleString()}</span></div>
@@ -616,10 +352,10 @@ export default function RegistrationPage() {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {cart.map(item => (
-                      <div key={`installment-${item.courseId}-${item.subjectId}`} className="border-b last:border-0 border-border pb-2 last:pb-0">
+                    {cart.map((item) => (
+                      <div key={`installment-${item.courseId}-${item.subjectId}`} className="border-b border-border pb-2 last:border-0 last:pb-0">
                         <p className="text-sm font-semibold">{item.subjectName} · ฿{item.price.toLocaleString()}</p>
-                        <div className="grid grid-cols-3 gap-2 mt-2 text-xs">
+                        <div className="mt-2 grid grid-cols-3 gap-2 text-xs">
                           {installmentAmounts(item.price, installmentCount).map((amount, index) => <span key={index} className="rounded bg-background p-2 text-center">งวด {index + 1}<br /><b>฿{amount.toLocaleString()}</b></span>)}
                         </div>
                       </div>
@@ -633,49 +369,19 @@ export default function RegistrationPage() {
           )}
 
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setShowCheckoutDialog(false)}>
-              ยกเลิก
-            </Button>
-            <Button onClick={handleCheckoutAttempt} disabled={!cart.length}>
-              <CreditCard className="h-4 w-4 mr-2" />
-              ดูขั้นตอนชำระ (ต้นแบบ)
-            </Button>
+            <Button variant="outline" onClick={() => setShowCheckoutDialog(false)}>ยกเลิก</Button>
+            <Button onClick={handleCheckoutAttempt} disabled={!cart.length}><CreditCard className="mr-2 h-4 w-4" />ดูขั้นตอนชำระ (ต้นแบบ)</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!cancelCourse} onOpenChange={open => !open && setCancelCourse(null)}>
-        <DialogContent className="bg-card max-w-md">
-          <DialogHeader>
-            <DialogTitle>ยกเลิกรายวิชา</DialogTitle>
-            <DialogDescription>เลือกวิชาที่ไม่ต้องการเรียนต่อในรอบเดือนถัดไป</DialogDescription>
-          </DialogHeader>
-          {cancelCourse && (
-            <div className="space-y-4">
-              <p className="font-semibold">{cancelCourse.name}</p>
-              <RadioGroup value={cancelSubjectId} onValueChange={setCancelSubjectId}>
-                {cancelCourse.subjects.map(subject => {
-                  const alreadyRequested = cancelledSubjects.includes(`${cancelCourse.id}-${subject.id}`);
-                  return (
-                    <Label key={subject.id} htmlFor={`cancel-${cancelCourse.id}-${subject.id}`} className="flex items-center gap-3 border rounded-lg p-3 cursor-pointer">
-                      <RadioGroupItem id={`cancel-${cancelCourse.id}-${subject.id}`} value={subject.id} disabled={alreadyRequested} />
-                      <span>{subject.name}</span>
-                      {alreadyRequested && <span className="ml-auto text-xs text-muted-foreground">ส่งคำขอแล้ว</span>}
-                  </Label>
-                  );
-                })}
-              </RadioGroup>
-              <div className="rounded-lg bg-warning/10 border border-warning/30 p-3 text-sm text-muted-foreground">
-                การยกเลิกมีผลหลังวันตัดยอดของเดือนที่ชำระไว้ ระหว่างนี้ยังเรียนได้ตามปกติ (ตัวอย่างนี้ยังไม่เปลี่ยนสิทธิ์เรียนจริง)
-              </div>
-            </div>
-          )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setCancelCourse(null)}>กลับ</Button>
-            <Button variant="destructive" onClick={handleDemoCancelSubject}>ยืนยันคำขอยกเลิก</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <RegistrationHistoryDialog open={showHistoryDialog} onOpenChange={setShowHistoryDialog} />
+      <SubjectDetailsDialog
+        selection={selectedSubject}
+        inCart={selectedSubject ? isInCart(selectedSubject.course.id, selectedSubject.subject.id) : false}
+        onClose={() => setSelectedSubject(null)}
+        onAddToCart={addSubjectToCart}
+      />
     </StudentLayout>
   );
 }
