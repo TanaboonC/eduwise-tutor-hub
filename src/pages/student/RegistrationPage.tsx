@@ -200,7 +200,7 @@ export default function RegistrationPage() {
   const handleCheckoutAttempt = () => {
     toast({
       title: "ตัวอย่างการชำระเงินพร้อมแล้ว",
-      description: "Stripe test พร้อมใช้งาน แต่ยังไม่สร้างรายการชำระหรือผูกกับนักเรียนจริงในต้นแบบนี้",
+      description: "ระบบชำระเงินในโหมดทดสอบพร้อมแล้ว แต่ต้นแบบนี้ยังไม่สร้างรายการชำระหรือผูกกับนักเรียนจริง",
     });
   };
 
@@ -229,7 +229,7 @@ export default function RegistrationPage() {
       description="เลือกซื้อทั้งคอร์สหรือรายวิชาที่สนใจ"
     >
       <div className="mb-6 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm text-muted-foreground">
-        ต้นแบบตะกร้าทดลอง: ราคาตามตัวอย่าง, ยังไม่มีการตัดเงินจริงหรือบันทึกคำสั่งซื้อ และแสดงเฉพาะช่องทางที่พร้อมใช้ใน Checkout เมื่อเชื่อมระบบจริง
+        ต้นแบบตะกร้าทดลอง: ราคาตามตัวอย่าง ยังไม่มีการตัดเงินจริงหรือบันทึกคำสั่งซื้อ เมื่อเชื่อมระบบจริงจะแสดงเฉพาะช่องทางชำระเงินที่เปิดใช้แล้ว
       </div>
       {/* Search and Filter */}
       <div className="flex flex-col sm:flex-row gap-4 mb-8">
@@ -628,7 +628,7 @@ export default function RegistrationPage() {
                 )}
                 <div className="flex justify-between border-t border-border pt-3 font-bold"><span>ยอดรวมตามแผน</span><span>฿{cartTotal.toLocaleString()}</span></div>
               </div>
-              <p className="text-xs text-muted-foreground">PromptPay จะแสดงได้เฉพาะเมื่อเปิดใช้กับบัญชีทดสอบและรายการนั้นรองรับ; วิธีชำระจริงจะแสดงจาก Checkout ของ Stripe</p>
+              <p className="text-xs text-muted-foreground">พร้อมเพย์จะแสดงเมื่อเปิดใช้กับบัญชีทดสอบและรายการรองรับ วิธีชำระเงินจริงจะขึ้นกับช่องทางที่เปิดใช้ในระบบชำระเงิน</p>
             </div>
           )}
 

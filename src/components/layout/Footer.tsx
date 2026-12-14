@@ -18,35 +18,35 @@ export function Footer() {
               </div>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              A centralized digital platform for student success, instructor management, and real-time learning transparency.
+              แพลตฟอร์มการเรียนรู้ที่ช่วยดูแลความก้าวหน้าของนักเรียนและจัดการการสอนอย่างเป็นระบบ
             </p>
           </div>
 
           {/* Quick Links */}
           <div className="space-y-4">
-            <h4 className="font-semibold text-foreground">Quick Links</h4>
+            <h4 className="font-semibold text-foreground">ลิงก์ด่วน</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/" className="hover:text-primary transition-colors">Home</Link></li>
-              <li><Link to="/student" className="hover:text-primary transition-colors">Student Module</Link></li>
-              <li><Link to="/about" className="hover:text-primary transition-colors">About Us</Link></li>
-              <li><Link to="/contact" className="hover:text-primary transition-colors">Contact</Link></li>
+              <li><Link to="/" className="hover:text-primary transition-colors">หน้าแรก</Link></li>
+              <li><Link to="/student" className="hover:text-primary transition-colors">ระบบนักเรียน</Link></li>
+              <li><Link to="/about" className="hover:text-primary transition-colors">เกี่ยวกับเรา</Link></li>
+              <li><Link to="/contact" className="hover:text-primary transition-colors">ติดต่อเรา</Link></li>
             </ul>
           </div>
 
           {/* Modules */}
           <div className="space-y-4">
-            <h4 className="font-semibold text-foreground">Modules</h4>
+            <h4 className="font-semibold text-foreground">เมนูนักเรียน</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/student/profile" className="hover:text-primary transition-colors">Student Profile</Link></li>
-              <li><Link to="/student/courses" className="hover:text-primary transition-colors">Courses & Attendance</Link></li>
-              <li><Link to="/student/exams" className="hover:text-primary transition-colors">Exam Center</Link></li>
-              <li><Link to="/student/rewards" className="hover:text-primary transition-colors">Rewards</Link></li>
+              <li><Link to="/student/profile" className="hover:text-primary transition-colors">ข้อมูลส่วนตัว</Link></li>
+              <li><Link to="/student/courses" className="hover:text-primary transition-colors">คอร์สเรียนและการเข้าเรียน</Link></li>
+              <li><Link to="/student/exams" className="hover:text-primary transition-colors">ศูนย์สอบ</Link></li>
+              <li><Link to="/student/rewards" className="hover:text-primary transition-colors">รางวัล</Link></li>
             </ul>
           </div>
 
           {/* Contact */}
           <div className="space-y-4">
-            <h4 className="font-semibold text-foreground">Contact Us</h4>
+            <h4 className="font-semibold text-foreground">ช่องทางติดต่อ</h4>
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4 text-primary" />
@@ -58,7 +58,7 @@ export function Footer() {
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="h-4 w-4 text-primary mt-0.5" />
-                <span>Bangkok, Thailand</span>
+                <span>กรุงเทพฯ ประเทศไทย</span>
               </li>
             </ul>
           </div>
@@ -66,10 +66,10 @@ export function Footer() {
 
         <div className="mt-12 pt-6 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
-            © 2024 EduWise by Early Worm Tutor. All rights reserved.
+            © 2024 EduWise by Early Worm Tutor. สงวนลิขสิทธิ์
           </p>
           <p className="text-sm text-muted-foreground flex items-center gap-1">
-            Made with <Heart className="h-4 w-4 text-destructive fill-destructive" /> for education
+            สร้างด้วย <Heart className="h-4 w-4 text-destructive fill-destructive" /> เพื่อการศึกษา
           </p>
         </div>
       </div>
