@@ -64,47 +64,25 @@ const availableCourses = [
     features: ["ปฏิบัติการทดลอง", "ประเมินรายสัปดาห์", "เอกสารประกอบ"],
     color: "bg-info"
   },
-  {
-    id: 3,
-    name: "ตะลุยโจทย์ปัญหา ม.5",
-    teacher: "อ.สารา จอห์นสัน",
-    price: 16000,
-    duration: "3 เดือน",
-    description: "คอร์สฝึกทำโจทย์ปัญหาขั้นสูง: คณิต วิทย์ อังกฤษ",
-    subjects: [
-      { id: "math", name: "คณิตศาสตร์", price: 5500 },
-      { id: "science", name: "วิทยาศาสตร์", price: 5500 },
-      { id: "english", name: "ภาษาอังกฤษ", price: 5000 },
-    ],
-    rating: 4.7,
-    students: 200,
-    features: ["ฝึกพูด", "เขียนเรียงความ", "ไวยากรณ์เข้มข้น"],
-    color: "bg-warning"
-  },
-  {
-    id: 4,
-    name: "ติวเข้มเนื้อหา ม.5",
-    teacher: "อ.สมชาย วงศ์บุรี",
-    price: 19000,
-    duration: "4 เดือน",
-    description: "คอร์สติวเนื้อหาเข้มข้นสำหรับ ม.5: คณิต วิทย์ อังกฤษ",
-    subjects: [
-      { id: "math", name: "คณิตศาสตร์", price: 6500 },
-      { id: "science", name: "วิทยาศาสตร์", price: 6500 },
-      { id: "english", name: "ภาษาอังกฤษ", price: 6000 },
-    ],
-    rating: 4.9,
-    students: 45,
-    features: ["แก้โจทย์", "สอบจำลอง", "คำแนะนำจากผู้เชี่ยวชาญ"],
-    color: "bg-success"
-  },
 ];
+
+const getNextDemoCutoffDate = (day: number, monthsAhead = 0) => {
+  const now = new Date();
+  const startingMonth = now.getMonth() + monthsAhead;
+  const getCutoff = (year: number, month: number) =>
+    new Date(year, month, Math.min(day, new Date(year, month + 1, 0).getDate()));
+  let cutoff = getCutoff(now.getFullYear(), startingMonth);
+  if (cutoff < now) cutoff = getCutoff(now.getFullYear(), startingMonth + 1);
+  return `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
+};
+
+const demoCutoffDate = getNextDemoCutoffDate(25);
 
 // Registration history with payment types and installment details
 const registrationHistory = [
   { 
     id: 1, 
-    course: "ตะลุยโจทย์ปัญหา ม.4", 
+    course: "ตะลุยโจทย์ปัญหา ม.4",
     date: "2023-08-15", 
     status: "กำลังเรียน", 
     amount: 15000,
@@ -114,7 +92,7 @@ const registrationHistory = [
   },
   { 
     id: 2, 
-    course: "ติวเข้มเนื้อหา ม.4", 
+    course: "ติวเข้มเนื้อหา ม.4",
     date: "2023-08-15", 
     status: "กำลังเรียน", 
     amount: 18000,
@@ -123,34 +101,34 @@ const registrationHistory = [
     installments: [
       { installment: 1, amount: 6000, status: "paid", paidDate: "2023-08-15", dueDate: "2023-08-15" },
       { installment: 2, amount: 6000, status: "paid", paidDate: "2023-09-15", dueDate: "2023-09-15" },
-      { installment: 3, amount: 6000, status: "due", paidDate: null, dueDate: "2024-01-20" } // ถึงกำหนดชำระ!
+      { installment: 3, amount: 6000, status: "due", paidDate: null, dueDate: demoCutoffDate }
     ]
   },
   { 
     id: 3, 
-    course: "ตะลุยโจทย์ปัญหา ม.5", 
+    course: "ตะลุยโจทย์ปัญหา ม.4",
     date: "2023-08-20", 
     status: "กำลังเรียน", 
-    amount: 16000,
+    amount: 15000,
     paymentType: "installment6" as const, // ผ่อน 6 งวด
-    totalPaid: 5334, // ชำระแล้ว 2 งวด
+    totalPaid: 5000, // ชำระแล้ว 2 งวด
     installments: [
-      { installment: 1, amount: 2667, status: "paid", paidDate: "2023-08-20", dueDate: "2023-08-20" },
-      { installment: 2, amount: 2667, status: "paid", paidDate: "2023-09-20", dueDate: "2023-09-20" },
-      { installment: 3, amount: 2667, status: "pending", paidDate: null, dueDate: "2024-02-20" },
-      { installment: 4, amount: 2667, status: "pending", paidDate: null, dueDate: "2024-03-20" },
-      { installment: 5, amount: 2667, status: "pending", paidDate: null, dueDate: "2024-04-20" },
-      { installment: 6, amount: 2665, status: "pending", paidDate: null, dueDate: "2024-05-20" }
+      { installment: 1, amount: 2500, status: "paid", paidDate: "2023-08-20", dueDate: "2023-08-20" },
+      { installment: 2, amount: 2500, status: "paid", paidDate: "2023-09-20", dueDate: "2023-09-20" },
+      { installment: 3, amount: 2500, status: "pending", paidDate: null, dueDate: demoCutoffDate },
+      { installment: 4, amount: 2500, status: "pending", paidDate: null, dueDate: getNextDemoCutoffDate(25, 1) },
+      { installment: 5, amount: 2500, status: "pending", paidDate: null, dueDate: getNextDemoCutoffDate(25, 2) },
+      { installment: 6, amount: 2500, status: "pending", paidDate: null, dueDate: getNextDemoCutoffDate(25, 3) }
     ]
   },
   { 
     id: 4, 
-    course: "ติวเข้มเนื้อหา ม.5", 
+    course: "ติวเข้มเนื้อหา ม.4",
     date: "2023-09-01", 
     status: "กำลังเรียน", 
-    amount: 19000,
+    amount: 18000,
     paymentType: "full" as const,
-    totalPaid: 19000,
+    totalPaid: 18000,
     installments: null
   },
 ];
@@ -174,6 +152,9 @@ export default function RegistrationPage() {
   const [paymentOption, setPaymentOption] = useState<PaymentOption>("full");
   const [installmentGrouping, setInstallmentGrouping] = useState<InstallmentGrouping>("combined");
   const [installmentCount, setInstallmentCount] = useState<3 | 6>(3);
+  const [cancelCourse, setCancelCourse] = useState<typeof availableCourses[number] | null>(null);
+  const [cancelSubjectId, setCancelSubjectId] = useState("");
+  const [cancelledSubjects, setCancelledSubjects] = useState<string[]>([]);
 
   const filteredCourses = availableCourses.filter(course =>
     course.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -218,17 +199,38 @@ export default function RegistrationPage() {
 
   const handleCheckoutAttempt = () => {
     toast({
-      title: "ยังไม่สามารถรับชำระเงินจริงได้",
-      description: "ตะกร้าพร้อมแล้ว แต่ต้องยืนยันการเปิดใช้ Stripe และบัญชีนักเรียนก่อน",
-      variant: "destructive",
+      title: "ตัวอย่างการชำระเงินพร้อมแล้ว",
+      description: "Stripe test พร้อมใช้งาน แต่ยังไม่สร้างรายการชำระหรือผูกกับนักเรียนจริงในต้นแบบนี้",
     });
+  };
+
+  const openCancelSubjectDialog = (courseName: string) => {
+    const course = availableCourses.find(item => item.name === courseName);
+    if (!course) return;
+    setCancelCourse(course);
+    setCancelSubjectId(course.subjects.find(subject => !cancelledSubjects.includes(`${course.id}-${subject.id}`))?.id ?? "");
+  };
+
+  const handleDemoCancelSubject = () => {
+    if (!cancelCourse || !cancelSubjectId) return;
+    const subject = cancelCourse.subjects.find(item => item.id === cancelSubjectId);
+    const key = `${cancelCourse.id}-${cancelSubjectId}`;
+    setCancelledSubjects(current => current.includes(key) ? current : [...current, key]);
+    toast({
+      title: "ส่งคำขอยกเลิกรายวิชาตัวอย่างแล้ว",
+      description: `${subject?.name} · เรียนได้ถึงวันตัดยอดของเดือนที่ชำระแล้ว จากนั้นระบบจริงจึงปิดสิทธิ์`,
+    });
+    setCancelCourse(null);
   };
 
   return (
     <StudentLayout
       title="ลงทะเบียนคอร์ส"
-      description="เลือกชำระเงินคอร์สที่ลงทะเบียน"
+      description="เลือกซื้อทั้งคอร์สหรือรายวิชาที่สนใจ"
     >
+      <div className="mb-6 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm text-muted-foreground">
+        ต้นแบบตะกร้าทดลอง: ราคาตามตัวอย่าง, ยังไม่มีการตัดเงินจริงหรือบันทึกคำสั่งซื้อ และแสดงเฉพาะช่องทางที่พร้อมใช้ใน Checkout เมื่อเชื่อมระบบจริง
+      </div>
       {/* Search and Filter */}
       <div className="flex flex-col sm:flex-row gap-4 mb-8">
         <div className="relative flex-1">
@@ -256,9 +258,15 @@ export default function RegistrationPage() {
                   <p className="text-sm text-muted-foreground mt-1">{course.description}</p>
                   <p className="text-sm text-muted-foreground mt-2">ผู้สอน: {course.teacher} · ระยะเวลา {course.duration}</p>
                 </div>
-                <Button onClick={() => addWholeCourseToCart(course)}>
-                  <ShoppingCart className="h-4 w-4 mr-2" />เพิ่มทั้งคอร์ส
-                </Button>
+                <div className="flex items-center gap-3">
+                  <div className="text-right">
+                    <p className="text-xs text-muted-foreground">ทั้งคอร์ส</p>
+                    <p className="font-bold text-primary">฿{course.price.toLocaleString()}</p>
+                  </div>
+                  <Button onClick={() => addWholeCourseToCart(course)}>
+                    <ShoppingCart className="h-4 w-4 mr-2" />เพิ่มทั้งคอร์ส
+                  </Button>
+                </div>
               </div>
               <div className="grid sm:grid-cols-3 gap-3 mt-5">
                 {course.subjects.map(subject => {
@@ -330,13 +338,15 @@ export default function RegistrationPage() {
             <div className="flex-1">
               <h4 className="font-bold text-destructive flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4" />
-                แจ้งเตือน: ถึงกำหนดชำระเงิน
+                แจ้งเตือน: ใกล้ถึงกำหนดชำระ
               </h4>
               <div className="mt-2 space-y-2">
                 {registrationHistory.filter(item => 
                   item.installments?.some(inst => inst.status === "due")
                 ).map(item => {
                   const dueInstallment = item.installments?.find(inst => inst.status === "due");
+                  const enrolledCourse = availableCourses.find(course => course.name === item.course);
+                  const allCancellationRequestsSent = !!enrolledCourse?.subjects.length && enrolledCourse.subjects.every(subject => cancelledSubjects.includes(`${enrolledCourse.id}-${subject.id}`));
                   return (
                     <div key={item.id} className="bg-card/50 rounded-lg p-3 border border-destructive/20">
                       <div className="flex items-center justify-between">
@@ -346,13 +356,22 @@ export default function RegistrationPage() {
                             งวดที่ {dueInstallment?.installment} - ครบกำหนด {new Date(dueInstallment?.dueDate || "").toLocaleDateString('th-TH')}
                           </p>
                         </div>
-                        <div className="text-right">
+                        <div className="text-right space-y-1">
                           <p className="text-lg font-bold text-destructive">
                             ฿{dueInstallment?.amount.toLocaleString()}
                           </p>
-                          <Button size="sm" variant="destructive" className="mt-1">
+                          <Button size="sm" variant="destructive" className="mt-1" onClick={() => toast({ title: "การชำระยังเป็นตัวอย่าง", description: "Checkout ยังไม่สร้างรายการชำระเงินจริงในต้นแบบนี้" })}>
                             <CreditCard className="h-3 w-3 mr-1" />
-                            ชำระเลย
+                            ชำระงวดนี้ (ต้นแบบ)
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="block ml-auto mt-1"
+                            disabled={allCancellationRequestsSent}
+                            onClick={() => openCancelSubjectDialog(item.course)}
+                          >
+                            {allCancellationRequestsSent ? "ส่งคำขอยกเลิกครบแล้ว" : cancelledSubjects.some(key => key.startsWith(`${enrolledCourse?.id ?? ""}-`)) ? "ยกเลิกรายวิชาอื่น" : "ยกเลิกรายวิชา"}
                           </Button>
                         </div>
                       </div>
@@ -469,7 +488,7 @@ export default function RegistrationPage() {
                           ) : inst.status === "due" ? (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-destructive/20 text-destructive text-xs rounded-full animate-pulse">
                               <AlertTriangle className="h-3 w-3" />
-                              ถึงกำหนด!
+                              เตือนล่วงหน้า
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-muted text-muted-foreground text-xs rounded-full">
@@ -519,7 +538,7 @@ export default function RegistrationPage() {
         </div>
       </div>
 
-      {/* Cart payment plan preview; real checkout is gated until Stripe and student sign-in are confirmed. */}
+      {/* Cart payment plan preview; actual payment is intentionally disabled while student records are examples. */}
       <Dialog open={showCheckoutDialog} onOpenChange={setShowCheckoutDialog}>
         <DialogContent className="bg-card max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
@@ -563,6 +582,15 @@ export default function RegistrationPage() {
 
               {paymentOption !== "full" && (
                 <div className="space-y-3 rounded-xl border border-border p-4">
+                  <p className="text-sm font-semibold">จำนวนงวด</p>
+                  <RadioGroup value={String(installmentCount)} onValueChange={value => setInstallmentCount(Number(value) as 3 | 6)} className="grid grid-cols-2 gap-3">
+                    <Label htmlFor="term-3" className={`flex gap-3 items-center p-3 rounded-lg border cursor-pointer ${installmentCount === 3 ? "border-primary bg-primary/5" : "border-border"}`}>
+                      <RadioGroupItem id="term-3" value="3" /><span>3 งวด</span>
+                    </Label>
+                    <Label htmlFor="term-6" className={`flex gap-3 items-center p-3 rounded-lg border cursor-pointer ${installmentCount === 6 ? "border-primary bg-primary/5" : "border-border"}`}>
+                      <RadioGroupItem id="term-6" value="6" /><span>6 งวด</span>
+                    </Label>
+                  </RadioGroup>
                   <p className="font-semibold">วิธีแบ่งยอด</p>
                   <RadioGroup value={installmentGrouping} onValueChange={value => setInstallmentGrouping(value as InstallmentGrouping)} className="grid sm:grid-cols-2 gap-3">
                     <Label htmlFor="combined-plan" className={`flex gap-3 items-center p-3 rounded-lg border cursor-pointer ${installmentGrouping === "combined" ? "border-primary bg-primary/5" : "border-border"}`}>
@@ -600,7 +628,7 @@ export default function RegistrationPage() {
                 )}
                 <div className="flex justify-between border-t border-border pt-3 font-bold"><span>ยอดรวมตามแผน</span><span>฿{cartTotal.toLocaleString()}</span></div>
               </div>
-              <p className="text-xs text-muted-foreground">หน้านี้เป็นตัวอย่างตะกร้า ยังไม่มีการตัดเงินหรือสร้างการลงทะเบียนจริง</p>
+              <p className="text-xs text-muted-foreground">PromptPay จะแสดงได้เฉพาะเมื่อเปิดใช้กับบัญชีทดสอบและรายการนั้นรองรับ; วิธีชำระจริงจะแสดงจาก Checkout ของ Stripe</p>
             </div>
           )}
 
@@ -610,8 +638,41 @@ export default function RegistrationPage() {
             </Button>
             <Button onClick={handleCheckoutAttempt} disabled={!cart.length}>
               <CreditCard className="h-4 w-4 mr-2" />
-              ชำระผ่าน Stripe
+              ดูขั้นตอนชำระ (ต้นแบบ)
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!cancelCourse} onOpenChange={open => !open && setCancelCourse(null)}>
+        <DialogContent className="bg-card max-w-md">
+          <DialogHeader>
+            <DialogTitle>ยกเลิกรายวิชา</DialogTitle>
+            <DialogDescription>เลือกวิชาที่ไม่ต้องการเรียนต่อในรอบเดือนถัดไป</DialogDescription>
+          </DialogHeader>
+          {cancelCourse && (
+            <div className="space-y-4">
+              <p className="font-semibold">{cancelCourse.name}</p>
+              <RadioGroup value={cancelSubjectId} onValueChange={setCancelSubjectId}>
+                {cancelCourse.subjects.map(subject => {
+                  const alreadyRequested = cancelledSubjects.includes(`${cancelCourse.id}-${subject.id}`);
+                  return (
+                    <Label key={subject.id} htmlFor={`cancel-${cancelCourse.id}-${subject.id}`} className="flex items-center gap-3 border rounded-lg p-3 cursor-pointer">
+                      <RadioGroupItem id={`cancel-${cancelCourse.id}-${subject.id}`} value={subject.id} disabled={alreadyRequested} />
+                      <span>{subject.name}</span>
+                      {alreadyRequested && <span className="ml-auto text-xs text-muted-foreground">ส่งคำขอแล้ว</span>}
+                  </Label>
+                  );
+                })}
+              </RadioGroup>
+              <div className="rounded-lg bg-warning/10 border border-warning/30 p-3 text-sm text-muted-foreground">
+                การยกเลิกมีผลหลังวันตัดยอดของเดือนที่ชำระไว้ ระหว่างนี้ยังเรียนได้ตามปกติ (ตัวอย่างนี้ยังไม่เปลี่ยนสิทธิ์เรียนจริง)
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCancelCourse(null)}>กลับ</Button>
+            <Button variant="destructive" onClick={handleDemoCancelSubject}>ยืนยันคำขอยกเลิก</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

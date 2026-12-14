@@ -3,12 +3,12 @@ import { User, BookOpen, ClipboardList, GraduationCap, Gift, LayoutDashboard, Ch
 import { cn } from "@/lib/utils";
 
 const menuItems = [
-  { name: "Dashboard", path: "/student/dashboard", icon: LayoutDashboard, description: "Performance overview" },
-  { name: "Profile", path: "/student/profile", icon: User, description: "Manage your information" },
-  { name: "Courses & Attendance", path: "/student/courses", icon: BookOpen, description: "View your schedule" },
-  { name: "Exam Center", path: "/student/exams", icon: ClipboardList, description: "Take exams & view results" },
-  { name: "Registration", path: "/student/registration", icon: GraduationCap, description: "Register for courses" },
-  { name: "Rewards", path: "/student/rewards", icon: Gift, description: "Earn & redeem points" },
+  { name: "แดชบอร์ด", path: "/student/dashboard", icon: LayoutDashboard, description: "ภาพรวมการเรียน" },
+  { name: "ข้อมูลส่วนตัว", path: "/student/profile", icon: User, description: "จัดการข้อมูลของคุณ" },
+  { name: "คอร์สเรียนและการเข้าเรียน", path: "/student/courses", icon: BookOpen, description: "ดูตารางเรียนและการเข้าเรียน" },
+  { name: "ศูนย์สอบ", path: "/student/exams", icon: ClipboardList, description: "ทำข้อสอบและดูผลคะแนน" },
+  { name: "ลงทะเบียนเรียน", path: "/student/registration", icon: GraduationCap, description: "เลือกซื้อคอร์สและรายวิชา" },
+  { name: "รางวัล", path: "/student/rewards", icon: Gift, description: "สะสมและแลกคะแนน" },
 ];
 
 export function StudentSidebar() {
@@ -23,9 +23,9 @@ export function StudentSidebar() {
             <div className="p-2 rounded-lg bg-sidebar-primary/20">
               <GraduationCap className="h-5 w-5 text-sidebar-primary" />
             </div>
-            Student Module
+            ระบบนักเรียน
           </h2>
-          <p className="text-sm text-sidebar-muted mt-2">Manage your learning journey</p>
+          <p className="text-sm text-sidebar-muted mt-2">จัดการเส้นทางการเรียนรู้ของคุณ</p>
         </div>
 
         {/* Navigation */}
@@ -84,8 +84,8 @@ export function StudentSidebar() {
               <User className="h-5 w-5 text-sidebar-primary" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-sidebar-foreground truncate">Student</p>
-              <p className="text-xs text-sidebar-muted truncate">View Profile</p>
+              <p className="text-sm font-medium text-sidebar-foreground truncate">นักเรียน</p>
+              <p className="text-xs text-sidebar-muted truncate">ดูข้อมูลส่วนตัว</p>
             </div>
           </div>
         </div>

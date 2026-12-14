@@ -3,12 +3,12 @@ import { LayoutDashboard, User, BookOpen, FileText, ClipboardList, Gift } from "
 import { cn } from "@/lib/utils";
 
 const studentNavItems = [
-  { name: "Dashboard", path: "/student/dashboard", icon: LayoutDashboard },
-  { name: "Profile", path: "/student/profile", icon: User },
-  { name: "Courses & Attendance", path: "/student/courses", icon: BookOpen },
-  { name: "Exams", path: "/student/exams", icon: FileText },
-  { name: "Registration", path: "/student/registration", icon: ClipboardList },
-  { name: "Rewards", path: "/student/rewards", icon: Gift },
+  { name: "แดชบอร์ด", path: "/student/dashboard", icon: LayoutDashboard },
+  { name: "ข้อมูลส่วนตัว", path: "/student/profile", icon: User },
+  { name: "คอร์สเรียนและการเข้าเรียน", path: "/student/courses", icon: BookOpen },
+  { name: "ข้อสอบ", path: "/student/exams", icon: FileText },
+  { name: "ลงทะเบียนเรียน", path: "/student/registration", icon: ClipboardList },
+  { name: "รางวัล", path: "/student/rewards", icon: Gift },
 ];
 
 export function StudentSubmenu() {

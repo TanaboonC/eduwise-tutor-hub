@@ -23,7 +23,10 @@ import {
   CreditCard,
   Receipt,
   User,
-  Trash2
+  Trash2,
+  BellRing,
+  CalendarDays,
+  Save
 } from "lucide-react";
 
 // Mock data
@@ -36,19 +39,17 @@ const mockStudents = [
 ];
 
 const mockCourses = [
-  { id: "1", name: "Basic English", price: 15000 },
-  { id: "2", name: "Advanced English", price: 25000 },
-  { id: "3", name: "Business English", price: 30000 },
+  { id: "1", name: "ตะลุยโจทย์ปัญหา ม.4", price: 15000 },
+  { id: "2", name: "ติวเข้มเนื้อหา ม.4", price: 18000 },
 ];
 
 const mockSubjects = [
-  { id: "1", courseId: "1", name: "Grammar Basics", price: 3000 },
-  { id: "2", courseId: "1", name: "Vocabulary Building", price: 3000 },
-  { id: "3", courseId: "1", name: "Reading Comprehension", price: 3000 },
-  { id: "4", courseId: "2", name: "Advanced Grammar", price: 5000 },
-  { id: "5", courseId: "2", name: "Essay Writing", price: 5000 },
-  { id: "6", courseId: "3", name: "Business Communication", price: 7500 },
-  { id: "7", courseId: "3", name: "Presentation Skills", price: 7500 },
+  { id: "m4-math", courseId: "1", name: "คณิตศาสตร์", price: 5000 },
+  { id: "m4-science", courseId: "1", name: "วิทยาศาสตร์", price: 5000 },
+  { id: "m4-english", courseId: "1", name: "ภาษาอังกฤษ", price: 5000 },
+  { id: "m4i-math", courseId: "2", name: "คณิตศาสตร์", price: 6000 },
+  { id: "m4i-science", courseId: "2", name: "วิทยาศาสตร์", price: 6000 },
+  { id: "m4i-english", courseId: "2", name: "ภาษาอังกฤษ", price: 6000 },
 ];
 
 interface Promotion {
@@ -86,8 +87,8 @@ const mockPayments: PaymentRecord[] = [
     id: "1", 
     studentId: "S001", 
     studentName: "สมชาย ใจดี", 
-    courseName: "Basic English", 
-    totalAmount: 15000, 
+    courseName: "ตะลุยโจทย์ปัญหา ม.4",
+    totalAmount: 15000,
     paidAmount: 15000,
     paymentType: "full",
     status: "pending",
@@ -98,9 +99,9 @@ const mockPayments: PaymentRecord[] = [
     id: "2", 
     studentId: "S002", 
     studentName: "สมหญิง รักเรียน", 
-    courseName: "Advanced English", 
-    totalAmount: 25000, 
-    paidAmount: 8334,
+    courseName: "ติวเข้มเนื้อหา ม.4",
+    totalAmount: 18000,
+    paidAmount: 6000,
     paymentType: "installment",
     installments: 3,
     currentInstallment: 1,
@@ -112,8 +113,8 @@ const mockPayments: PaymentRecord[] = [
     id: "3", 
     studentId: "S003", 
     studentName: "วิชัย เก่งมาก", 
-    courseName: "Business English", 
-    totalAmount: 30000, 
+    courseName: "ตะลุยโจทย์ปัญหา ม.4",
+    totalAmount: 15000,
     paidAmount: 5000,
     paymentType: "installment",
     installments: 6,
@@ -128,6 +129,10 @@ export default function StudentRegistrationPaymentPage() {
   const [activeTab, setActiveTab] = useState("promotions");
   const [promotions, setPromotions] = useState<Promotion[]>(mockPromotions);
   const [payments, setPayments] = useState<PaymentRecord[]>(mockPayments);
+  const [coursePaymentSettings, setCoursePaymentSettings] = useState<Record<string, { cutoffDay: number; reminderDays: number }>>({
+    "1": { cutoffDay: 25, reminderDays: 7 },
+    "2": { cutoffDay: 25, reminderDays: 7 },
+  });
   
   // Promotion form states
   const [showPromotionDialog, setShowPromotionDialog] = useState(false);
@@ -239,6 +244,44 @@ export default function StudentRegistrationPaymentPage() {
     toast({ title: "ปฏิเสธการชำระเงิน", variant: "destructive" });
   };
 
+  const handleManualRegistration = () => {
+    const student = mockStudents.find(item => item.id === selectedStudent);
+    const course = mockCourses.find(item => item.id === selectedCourse);
+    if (!student || !course || !selectedSubjectDetails.length) {
+      toast({ title: "กรุณาเลือกนักเรียน คอร์ส และรายวิชา", variant: "destructive" });
+      return;
+    }
+    const paidAmount = paymentType === "full" ? total : Math.ceil(installmentAmount);
+    setPayments(current => [{
+      id: `manual-${Date.now()}`,
+      studentId: student.id,
+      studentName: student.name,
+      courseName: `${course.name} · ${selectedSubjectDetails.map(subject => subject.name).join(", ")}`,
+      totalAmount: total,
+      paidAmount,
+      paymentType,
+      ...(paymentType === "installment" && { installments: Number(installmentCount), currentInstallment: 1 }),
+      status: "approved",
+      paymentDate: new Date().toISOString().slice(0, 10),
+    }, ...current]);
+    toast({ title: "เพิ่มรายการลงทะเบียนตัวอย่างแล้ว", description: "รายการนี้บันทึกไว้ในหน้าตัวอย่างเท่านั้น" });
+    setActiveTab("verification");
+  };
+
+  const updateCourseSetting = (courseId: string, field: "cutoffDay" | "reminderDays", value: number) => {
+    setCoursePaymentSettings(current => ({
+      ...current,
+      [courseId]: {
+        ...(current[courseId] ?? { cutoffDay: 25, reminderDays: 7 }),
+        [field]: value,
+      },
+    }));
+  };
+
+  const saveCourseSettings = () => {
+    toast({ title: "บันทึกค่าตัวอย่างแล้ว", description: "ค่านี้ยังไม่เชื่อมฐานข้อมูล จึงหายเมื่อรีเฟรชหน้า" });
+  };
+
   const handleViewSlip = (payment: PaymentRecord) => {
     setSelectedPayment(payment);
     setShowSlipDialog(true);
@@ -272,8 +315,11 @@ export default function StudentRegistrationPaymentPage() {
 
   return (
     <MentorLayout title="ลงทะเบียนเรียนและชำระเงิน" description="จัดการโปรโมชั่น ลงทะเบียน และตรวจสอบการชำระเงินของนักเรียน">
+      <div className="mb-4 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-muted-foreground">
+        ข้อมูลนักเรียน รายการชำระ และการลงทะเบียนในหน้านี้เป็นตัวอย่างสำหรับต้นแบบ ยังไม่บันทึกถาวร
+      </div>
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-3 mb-6">
+        <TabsList className="grid w-full grid-cols-4 mb-6">
           <TabsTrigger value="promotions" className="flex items-center gap-2">
             <Tag className="h-4 w-4" />
             กำหนดโปรโมชั่น
@@ -285,6 +331,10 @@ export default function StudentRegistrationPaymentPage() {
           <TabsTrigger value="verification" className="flex items-center gap-2">
             <Receipt className="h-4 w-4" />
             ตรวจสอบการชำระเงิน
+          </TabsTrigger>
+          <TabsTrigger value="payment-settings" className="flex items-center gap-2">
+            <CalendarDays className="h-4 w-4" />
+            ตั้งค่าวันชำระ
           </TabsTrigger>
         </TabsList>
 
@@ -538,12 +588,47 @@ export default function StudentRegistrationPaymentPage() {
                   </div>
                 )}
 
-                <Button className="w-full" disabled={selectedSubjects.length === 0}>
-                  ยืนยันการลงทะเบียน
+                <Button className="w-full" disabled={!selectedStudent || !selectedCourse || selectedSubjects.length === 0} onClick={handleManualRegistration}>
+                  <CheckCircle className="h-4 w-4 mr-2" />บันทึกการลงทะเบียนตัวอย่าง
                 </Button>
               </CardContent>
             </Card>
           </div>
+        </TabsContent>
+
+        <TabsContent value="payment-settings">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><BellRing className="h-5 w-5" />กำหนดวันตัดยอดและแจ้งเตือนรายคอร์ส</CardTitle>
+              <p className="text-sm text-muted-foreground">ตั้งวันครบกำหนดของแต่ละเดือน และจำนวนวันที่แจ้งเตือนนักเรียนล่วงหน้า</p>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {mockCourses.map(course => {
+                const settings = coursePaymentSettings[course.id] ?? { cutoffDay: 25, reminderDays: 7 };
+                return (
+                  <div key={course.id} className="rounded-xl border border-border p-4 grid md:grid-cols-[minmax(0,1fr)_180px_180px] gap-4 items-end">
+                    <div className="md:pb-2">
+                      <p className="font-semibold">{course.name}</p>
+                      <p className="text-sm text-muted-foreground">ยอดรวมตัวอย่าง ฿{course.price.toLocaleString()}</p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor={`cutoff-${course.id}`}>วันตัดยอดรายเดือน</Label>
+                      <Input id={`cutoff-${course.id}`} type="number" min="1" max="31" value={settings.cutoffDay} onChange={event => updateCourseSetting(course.id, "cutoffDay", Math.min(31, Math.max(1, Number(event.target.value) || 1)))} />
+                      <p className="text-xs text-muted-foreground">เดือนที่ไม่มีวันดังกล่าว ใช้วันสุดท้ายของเดือน</p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor={`reminder-${course.id}`}>เตือนล่วงหน้า (วัน)</Label>
+                      <Input id={`reminder-${course.id}`} type="number" min="0" max="30" value={settings.reminderDays} onChange={event => updateCourseSetting(course.id, "reminderDays", Math.min(30, Math.max(0, Number(event.target.value) || 0)))} />
+                    </div>
+                  </div>
+                );
+              })}
+              <div className="rounded-lg bg-warning/10 border border-warning/30 p-3 text-sm text-muted-foreground">
+                วันตัดยอดและวันเตือนเป็นค่าตัวอย่างสำหรับต้นแบบเท่านั้น ยังไม่ถูกบันทึกถาวรและยังไม่ส่งการแจ้งเตือนจริง
+              </div>
+              <Button onClick={saveCourseSettings}><Save className="h-4 w-4 mr-2" />บันทึกค่าตัวอย่าง</Button>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         {/* Payment Verification Tab */}
