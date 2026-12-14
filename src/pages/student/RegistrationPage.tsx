@@ -138,7 +138,7 @@ export default function RegistrationPage() {
         <div className="flex items-center justify-between gap-2 sm:justify-end">
           <Button variant="outline" className="h-11 bg-card" onClick={() => setShowHistoryDialog(true)}>
             <History className="mr-2 h-4 w-4" />
-            ประวัติการลงทะเบียนและชำระเงิน
+            ดูการชำระเงินของฉัน
           </Button>
           <div className="relative shrink-0">
             <Button
