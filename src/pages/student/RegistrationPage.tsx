@@ -4,19 +4,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { 
   Search, 
-  Filter, 
   User, 
   Clock, 
   DollarSign,
   CheckCircle,
-  Star,
   ShoppingCart,
   BookOpen,
   CreditCard,
   Wallet,
   AlertTriangle,
   Bell,
-  Calendar
+  Calendar,
+  Trash2
 } from "lucide-react";
 import {
   Dialog,
@@ -38,6 +37,11 @@ const availableCourses = [
     price: 15000,
     duration: "3 เดือน",
     description: "คอร์สฝึกทำโจทย์ปัญหาครบทุกวิชา: คณิต วิทย์ อังกฤษ",
+    subjects: [
+      { id: "math", name: "คณิตศาสตร์", price: 5000 },
+      { id: "science", name: "วิทยาศาสตร์", price: 5000 },
+      { id: "english", name: "ภาษาอังกฤษ", price: 5000 },
+    ],
     rating: 4.9,
     students: 120,
     features: ["เรียนสด", "ทดสอบประจำสัปดาห์", "ติวเดี่ยว 1-on-1"],
@@ -50,6 +54,11 @@ const availableCourses = [
     price: 18000,
     duration: "4 เดือน",
     description: "คอร์สติวเข้มเนื้อหาเต็มรูปแบบ: คณิต วิทย์ อังกฤษ",
+    subjects: [
+      { id: "math", name: "คณิตศาสตร์", price: 6000 },
+      { id: "science", name: "วิทยาศาสตร์", price: 6000 },
+      { id: "english", name: "ภาษาอังกฤษ", price: 6000 },
+    ],
     rating: 4.8,
     students: 85,
     features: ["ปฏิบัติการทดลอง", "ประเมินรายสัปดาห์", "เอกสารประกอบ"],
@@ -62,6 +71,11 @@ const availableCourses = [
     price: 16000,
     duration: "3 เดือน",
     description: "คอร์สฝึกทำโจทย์ปัญหาขั้นสูง: คณิต วิทย์ อังกฤษ",
+    subjects: [
+      { id: "math", name: "คณิตศาสตร์", price: 5500 },
+      { id: "science", name: "วิทยาศาสตร์", price: 5500 },
+      { id: "english", name: "ภาษาอังกฤษ", price: 5000 },
+    ],
     rating: 4.7,
     students: 200,
     features: ["ฝึกพูด", "เขียนเรียงความ", "ไวยากรณ์เข้มข้น"],
@@ -74,6 +88,11 @@ const availableCourses = [
     price: 19000,
     duration: "4 เดือน",
     description: "คอร์สติวเนื้อหาเข้มข้นสำหรับ ม.5: คณิต วิทย์ อังกฤษ",
+    subjects: [
+      { id: "math", name: "คณิตศาสตร์", price: 6500 },
+      { id: "science", name: "วิทยาศาสตร์", price: 6500 },
+      { id: "english", name: "ภาษาอังกฤษ", price: 6000 },
+    ],
     rating: 4.9,
     students: 45,
     features: ["แก้โจทย์", "สอบจำลอง", "คำแนะนำจากผู้เชี่ยวชาญ"],
@@ -138,35 +157,71 @@ const registrationHistory = [
 
 type PaymentOption = "full" | "installment3" | "installment6";
 
+type CartItem = {
+  courseId: number;
+  courseName: string;
+  subjectId: string;
+  subjectName: string;
+  price: number;
+};
+
+type InstallmentGrouping = "combined" | "subject";
+
 export default function RegistrationPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCourse, setSelectedCourse] = useState<typeof availableCourses[0] | null>(null);
-  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [showCheckoutDialog, setShowCheckoutDialog] = useState(false);
   const [paymentOption, setPaymentOption] = useState<PaymentOption>("full");
+  const [installmentGrouping, setInstallmentGrouping] = useState<InstallmentGrouping>("combined");
+  const [installmentCount, setInstallmentCount] = useState<3 | 6>(3);
 
   const filteredCourses = availableCourses.filter(course =>
     course.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     course.teacher.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const getInstallmentAmount = (price: number, installments: number) => {
-    return Math.ceil(price / installments);
+  const cartTotal = cart.reduce((sum, item) => sum + item.price, 0);
+  const installmentAmounts = (price: number, count: number) => {
+    const regularAmount = Math.floor(price / count);
+    return Array.from({ length: count }, (_, index) => regularAmount + (index < price % count ? 1 : 0));
   };
 
-  const handlePayment = () => {
-    setShowPaymentDialog(false);
-    const paymentType = paymentOption === "full" 
-      ? "ชำระเต็มจำนวน" 
-      : paymentOption === "installment3" 
-        ? "ผ่อนชำระ 3 งวด" 
-        : "ผ่อนชำระ 6 งวด";
-    
+  const addSubjectToCart = (course: typeof availableCourses[number], subject: typeof availableCourses[number]["subjects"][number]) => {
+    const alreadyAdded = cart.some(item => item.courseId === course.id && item.subjectId === subject.id);
+    if (alreadyAdded) return;
+    setCart(current => [...current, {
+      courseId: course.id,
+      courseName: course.name,
+      subjectId: subject.id,
+      subjectName: subject.name,
+      price: subject.price,
+    }]);
     toast({
-      title: "ลงทะเบียนสำเร็จ!",
-      description: `คุณได้ลงทะเบียนคอร์ส ${selectedCourse?.name} แบบ${paymentType}`,
+      title: "เพิ่มรายวิชาในตะกร้าแล้ว",
+      description: `${course.name} · ${subject.name}`,
     });
-    setSelectedCourse(null);
-    setPaymentOption("full");
+  };
+
+  const addWholeCourseToCart = (course: typeof availableCourses[number]) => {
+    const newItems = course.subjects
+      .filter(subject => !cart.some(item => item.courseId === course.id && item.subjectId === subject.id))
+      .map(subject => ({
+        courseId: course.id,
+        courseName: course.name,
+        subjectId: subject.id,
+        subjectName: subject.name,
+        price: subject.price,
+      }));
+    if (newItems.length) setCart(current => [...current, ...newItems]);
+    toast({ title: newItems.length ? "เพิ่มทั้งคอร์สในตะกร้าแล้ว" : "คอร์สนี้อยู่ในตะกร้าแล้ว" });
+  };
+
+  const handleCheckoutAttempt = () => {
+    toast({
+      title: "ยังไม่สามารถรับชำระเงินจริงได้",
+      description: "ตะกร้าพร้อมแล้ว แต่ต้องยืนยันการเปิดใช้ Stripe และบัญชีนักเรียนก่อน",
+      variant: "destructive",
+    });
   };
 
   return (
@@ -187,6 +242,81 @@ export default function RegistrationPage() {
         </div>
       </div>
 
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-6 mb-8 items-start">
+        <section className="space-y-4" aria-label="รายการคอร์สที่เลือกซื้อได้">
+          <div>
+            <h2 className="text-xl font-bold text-foreground">เลือกคอร์สและรายวิชา</h2>
+            <p className="text-sm text-muted-foreground mt-1">เลือกทั้งคอร์ส หรือเพิ่มเฉพาะวิชาที่สนใจลงตะกร้า</p>
+          </div>
+          {filteredCourses.map(course => (
+            <div key={course.id} className="bg-card border border-border rounded-2xl p-5 shadow-soft">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                <div>
+                  <h3 className="text-lg font-bold text-foreground">{course.name}</h3>
+                  <p className="text-sm text-muted-foreground mt-1">{course.description}</p>
+                  <p className="text-sm text-muted-foreground mt-2">ผู้สอน: {course.teacher} · ระยะเวลา {course.duration}</p>
+                </div>
+                <Button onClick={() => addWholeCourseToCart(course)}>
+                  <ShoppingCart className="h-4 w-4 mr-2" />เพิ่มทั้งคอร์ส
+                </Button>
+              </div>
+              <div className="grid sm:grid-cols-3 gap-3 mt-5">
+                {course.subjects.map(subject => {
+                  const inCart = cart.some(item => item.courseId === course.id && item.subjectId === subject.id);
+                  return (
+                    <div key={subject.id} className="rounded-xl border border-border bg-muted/20 p-4 flex flex-col gap-3">
+                      <div>
+                        <p className="font-semibold text-foreground">{subject.name}</p>
+                        <p className="text-sm text-primary font-bold mt-1">฿{subject.price.toLocaleString()}</p>
+                      </div>
+                      <Button size="sm" variant={inCart ? "secondary" : "outline"} disabled={inCart} onClick={() => addSubjectToCart(course, subject)}>
+                        {inCart ? "อยู่ในตะกร้าแล้ว" : "เพิ่มรายวิชา"}
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          {!filteredCourses.length && <p className="text-center text-muted-foreground py-10">ไม่พบคอร์สที่ค้นหา</p>}
+          <p className="text-xs text-muted-foreground">ราคาและรายการคอร์สที่แสดงเป็นข้อมูลตัวอย่างสำหรับออกแบบหน้าจอ ยังไม่ใช่ราคาขายที่ยืนยันแล้ว</p>
+        </section>
+
+        <aside className="bg-card border border-border rounded-2xl shadow-soft overflow-hidden lg:sticky lg:top-6">
+          <div className="p-5 border-b border-border flex items-center justify-between">
+            <h2 className="font-bold text-foreground flex items-center gap-2"><ShoppingCart className="h-5 w-5 text-primary" />ตะกร้าของฉัน</h2>
+            <span className="text-sm text-muted-foreground">{cart.length} วิชา</span>
+          </div>
+          {cart.length ? (
+            <>
+              <div className="p-4 space-y-3 max-h-[440px] overflow-y-auto">
+                {cart.map(item => (
+                  <div key={`${item.courseId}-${item.subjectId}`} className="flex items-start justify-between gap-3 border-b border-border last:border-0 pb-3 last:pb-0">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-foreground">{item.subjectName}</p>
+                      <p className="text-xs text-muted-foreground truncate">{item.courseName}</p>
+                      <p className="text-sm font-bold mt-1">฿{item.price.toLocaleString()}</p>
+                    </div>
+                    <Button variant="ghost" size="icon" aria-label={`นำ ${item.subjectName} ออกจากตะกร้า`} onClick={() => setCart(current => current.filter(entry => entry.courseId !== item.courseId || entry.subjectId !== item.subjectId))}>
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+              <div className="p-5 bg-muted/30 border-t border-border">
+                <div className="flex justify-between font-bold mb-4"><span>รวมทั้งหมด</span><span className="text-primary">฿{cartTotal.toLocaleString()}</span></div>
+                <Button className="w-full" onClick={() => setShowCheckoutDialog(true)}>ตรวจสอบรูปแบบชำระเงิน</Button>
+              </div>
+            </>
+          ) : (
+            <div className="p-8 text-center">
+              <ShoppingCart className="h-8 w-8 mx-auto text-muted-foreground/50" />
+              <p className="text-sm text-muted-foreground mt-3">ยังไม่มีรายวิชาในตะกร้า</p>
+              <p className="text-xs text-muted-foreground mt-1">เพิ่มรายวิชาหรือเลือกทั้งคอร์สเพื่อเริ่มต้น</p>
+            </div>
+          )}
+        </aside>
+      </div>
 
       {/* Payment Alert Notification */}
       {registrationHistory.some(item => 
@@ -389,196 +519,98 @@ export default function RegistrationPage() {
         </div>
       </div>
 
-      {/* Payment Options Dialog */}
-      <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
-        <DialogContent className="bg-card max-w-md">
+      {/* Cart payment plan preview; real checkout is gated until Stripe and student sign-in are confirmed. */}
+      <Dialog open={showCheckoutDialog} onOpenChange={setShowCheckoutDialog}>
+        <DialogContent className="bg-card max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Wallet className="h-5 w-5 text-primary" />
-              เลือกวิธีชำระเงิน
+              สรุปรายการและเลือกแผนชำระ
             </DialogTitle>
             <DialogDescription>
-              กรุณาเลือกรูปแบบการชำระเงินสำหรับคอร์ส
+              ตรวจสอบรายวิชาและยอดก่อนดำเนินการ
             </DialogDescription>
           </DialogHeader>
           
-          {selectedCourse && (
+          {!!cart.length && (
             <div className="space-y-4">
-              {/* Course Info */}
-              <div className="bg-muted/50 rounded-xl p-4 space-y-2">
-                <h4 className="font-bold text-foreground">{selectedCourse.name}</h4>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <User className="h-4 w-4" />
-                  {selectedCourse.teacher}
-                </div>
-                <div className="text-lg font-bold text-primary">
-                  ฿{selectedCourse.price.toLocaleString()}
-                </div>
+              <div className="rounded-xl border border-border divide-y divide-border">
+                {cart.map(item => (
+                  <div key={`checkout-${item.courseId}-${item.subjectId}`} className="flex justify-between gap-4 p-3 text-sm">
+                    <span><span className="font-semibold">{item.subjectName}</span><span className="block text-xs text-muted-foreground">{item.courseName}</span></span>
+                    <span className="font-semibold whitespace-nowrap">฿{item.price.toLocaleString()}</span>
+                  </div>
+                ))}
+                <div className="flex justify-between p-3 font-bold"><span>ยอดรวม</span><span className="text-primary">฿{cartTotal.toLocaleString()}</span></div>
               </div>
 
-              {/* Payment Options */}
-              <RadioGroup value={paymentOption} onValueChange={(value) => setPaymentOption(value as PaymentOption)}>
-                {/* Full Payment */}
-                <div className={`relative flex items-start gap-4 p-4 rounded-xl border-2 transition-all cursor-pointer ${
-                  paymentOption === "full" ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
-                }`}>
-                  <RadioGroupItem value="full" id="full" className="mt-1" />
-                  <Label htmlFor="full" className="flex-1 cursor-pointer">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-semibold text-foreground">ชำระเต็มจำนวน</p>
-                        <p className="text-sm text-muted-foreground">ชำระครั้งเดียวจบ ไม่มียอดค้าง</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xl font-bold text-foreground">฿{selectedCourse.price.toLocaleString()}</p>
-                        <p className="text-xs text-success">✓ ไม่มียอดค้าง</p>
-                      </div>
-                    </div>
+              <RadioGroup value={paymentOption} onValueChange={value => {
+                setPaymentOption(value as PaymentOption);
+                if (value === "installment3") setInstallmentCount(3);
+                if (value === "installment6") setInstallmentCount(6);
+              }} className="grid sm:grid-cols-3 gap-3">
+                {([
+                  { value: "full", title: "ชำระครั้งเดียว", note: "ชำระยอดรวมทั้งหมด" },
+                  { value: "installment3", title: "ผ่อน 3 งวด", note: "แบ่งชำระ 3 เดือน" },
+                  { value: "installment6", title: "ผ่อน 6 งวด", note: "แบ่งชำระ 6 เดือน" },
+                ] as const).map(option => (
+                  <Label key={option.value} htmlFor={`cart-${option.value}`} className={`flex gap-3 items-start p-3 rounded-xl border-2 cursor-pointer ${paymentOption === option.value ? "border-primary bg-primary/5" : "border-border"}`}>
+                    <RadioGroupItem value={option.value} id={`cart-${option.value}`} className="mt-1" />
+                    <span><span className="block font-semibold">{option.title}</span><span className="text-xs text-muted-foreground">{option.note}</span></span>
                   </Label>
-                </div>
-
-                {/* 3 Installments */}
-                <div className={`relative flex items-start gap-4 p-4 rounded-xl border-2 transition-all cursor-pointer ${
-                  paymentOption === "installment3" ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
-                }`}>
-                  <RadioGroupItem value="installment3" id="installment3" className="mt-1" />
-                  <Label htmlFor="installment3" className="flex-1 cursor-pointer">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-semibold text-foreground">ผ่อนชำระ 3 งวด</p>
-                        <p className="text-sm text-muted-foreground">แบ่งจ่าย 3 เดือน</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xl font-bold text-foreground">฿{getInstallmentAmount(selectedCourse.price, 3).toLocaleString()}</p>
-                        <p className="text-xs text-muted-foreground">/งวด</p>
-                      </div>
-                    </div>
-                  </Label>
-                </div>
-
-                {/* 6 Installments */}
-                <div className={`relative flex items-start gap-4 p-4 rounded-xl border-2 transition-all cursor-pointer ${
-                  paymentOption === "installment6" ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
-                }`}>
-                  <RadioGroupItem value="installment6" id="installment6" className="mt-1" />
-                  <Label htmlFor="installment6" className="flex-1 cursor-pointer">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-semibold text-foreground">ผ่อนชำระ 6 งวด</p>
-                        <p className="text-sm text-muted-foreground">แบ่งจ่าย 6 เดือน</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xl font-bold text-foreground">฿{getInstallmentAmount(selectedCourse.price, 6).toLocaleString()}</p>
-                        <p className="text-xs text-muted-foreground">/งวด</p>
-                      </div>
-                    </div>
-                  </Label>
-                </div>
+                ))}
               </RadioGroup>
 
-              {/* Detailed Payment Summary */}
-              <div className="bg-muted/30 rounded-xl p-4 space-y-3">
-                <h4 className="font-semibold text-foreground border-b border-border pb-2">สรุปการชำระเงิน</h4>
-                
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">ราคาคอร์ส</span>
-                  <span className="text-foreground font-medium">฿{selectedCourse.price.toLocaleString()}</span>
+              {paymentOption !== "full" && (
+                <div className="space-y-3 rounded-xl border border-border p-4">
+                  <p className="font-semibold">วิธีแบ่งยอด</p>
+                  <RadioGroup value={installmentGrouping} onValueChange={value => setInstallmentGrouping(value as InstallmentGrouping)} className="grid sm:grid-cols-2 gap-3">
+                    <Label htmlFor="combined-plan" className={`flex gap-3 items-center p-3 rounded-lg border cursor-pointer ${installmentGrouping === "combined" ? "border-primary bg-primary/5" : "border-border"}`}>
+                      <RadioGroupItem id="combined-plan" value="combined" /><span>ผ่อนรวมทั้งตะกร้า</span>
+                    </Label>
+                    <Label htmlFor="subject-plan" className={`flex gap-3 items-center p-3 rounded-lg border cursor-pointer ${installmentGrouping === "subject" ? "border-primary bg-primary/5" : "border-border"}`}>
+                      <RadioGroupItem id="subject-plan" value="subject" /><span>แยกผ่อนรายวิชา</span>
+                    </Label>
+                  </RadioGroup>
+                  <p className="text-xs text-muted-foreground">กำหนดชำระแต่ละงวดจะเป็นไปตามรอบที่ Mentor ตั้งค่า</p>
                 </div>
+              )}
 
+              <div className="rounded-xl bg-muted/40 border border-border p-4 space-y-3">
+                <h4 className="font-semibold">กำหนดชำระตัวอย่าง</h4>
                 {paymentOption === "full" ? (
-                  <>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">รูปแบบการชำระ</span>
-                      <span className="text-foreground">ชำระเต็มจำนวน</span>
-                    </div>
-                    <div className="bg-success/10 rounded-lg p-3 mt-2">
-                      <div className="flex justify-between items-center">
-                        <span className="font-semibold text-foreground">ยอดชำระวันนี้</span>
-                        <span className="text-xl font-bold text-success">฿{selectedCourse.price.toLocaleString()}</span>
-                      </div>
-                      <p className="text-xs text-success mt-1">✓ ไม่มียอดค้างชำระ</p>
-                    </div>
-                  </>
+                  <div className="flex justify-between font-semibold"><span>ชำระครั้งเดียว</span><span className="text-primary">฿{cartTotal.toLocaleString()}</span></div>
+                ) : installmentGrouping === "combined" ? (
+                  <div className="space-y-2">
+                    {installmentAmounts(cartTotal, installmentCount).map((amount, index) => (
+                      <div key={index} className="flex justify-between text-sm"><span>งวดที่ {index + 1}{index === 0 ? " · ชำระก่อนเริ่มเรียน" : ""}</span><span className="font-semibold">฿{amount.toLocaleString()}</span></div>
+                    ))}
+                  </div>
                 ) : (
-                  <>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">รูปแบบการชำระ</span>
-                      <span className="text-foreground">ผ่อนชำระ {paymentOption === "installment3" ? "3" : "6"} งวด</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">ค่างวดละ</span>
-                      <span className="text-foreground font-medium">฿{getInstallmentAmount(selectedCourse.price, paymentOption === "installment3" ? 3 : 6).toLocaleString()}</span>
-                    </div>
-
-                    {/* Installment Details Table */}
-                    <div className="border border-border rounded-lg overflow-hidden mt-2">
-                      <div className="bg-muted/50 px-3 py-2 text-xs font-semibold text-muted-foreground grid grid-cols-3">
-                        <span>งวดที่</span>
-                        <span className="text-center">สถานะ</span>
-                        <span className="text-right">จำนวนเงิน</span>
-                      </div>
-                      {Array.from({ length: paymentOption === "installment3" ? 3 : 6 }).map((_, index) => (
-                        <div key={index} className={`px-3 py-2 text-sm grid grid-cols-3 items-center ${index === 0 ? "bg-primary/5" : ""} ${index > 0 ? "border-t border-border" : ""}`}>
-                          <span className={`font-medium ${index === 0 ? "text-primary" : "text-foreground"}`}>
-                            งวดที่ {index + 1}
-                            {index === 0 && <span className="ml-1 text-xs text-primary">(ชำระวันนี้)</span>}
-                          </span>
-                          <span className="text-center">
-                            {index === 0 ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-warning/20 text-warning text-xs rounded-full">
-                                รอชำระ
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-muted text-muted-foreground text-xs rounded-full">
-                                ยังไม่ถึงกำหนด
-                              </span>
-                            )}
-                          </span>
-                          <span className={`text-right font-medium ${index === 0 ? "text-primary" : "text-foreground"}`}>
-                            ฿{getInstallmentAmount(selectedCourse.price, paymentOption === "installment3" ? 3 : 6).toLocaleString()}
-                          </span>
+                  <div className="space-y-3">
+                    {cart.map(item => (
+                      <div key={`installment-${item.courseId}-${item.subjectId}`} className="border-b last:border-0 border-border pb-2 last:pb-0">
+                        <p className="text-sm font-semibold">{item.subjectName} · ฿{item.price.toLocaleString()}</p>
+                        <div className="grid grid-cols-3 gap-2 mt-2 text-xs">
+                          {installmentAmounts(item.price, installmentCount).map((amount, index) => <span key={index} className="rounded bg-background p-2 text-center">งวด {index + 1}<br /><b>฿{amount.toLocaleString()}</b></span>)}
                         </div>
-                      ))}
-                    </div>
-
-                    {/* Payment Today */}
-                    <div className="bg-primary/10 rounded-lg p-3 mt-2">
-                      <div className="flex justify-between items-center">
-                        <div>
-                          <span className="font-semibold text-foreground">ชำระวันนี้ (งวดที่ 1)</span>
-                          <p className="text-xs text-muted-foreground">จาก {paymentOption === "installment3" ? "3" : "6"} งวด</p>
-                        </div>
-                        <span className="text-xl font-bold text-primary">
-                          ฿{getInstallmentAmount(selectedCourse.price, paymentOption === "installment3" ? 3 : 6).toLocaleString()}
-                        </span>
                       </div>
-                    </div>
-
-                    {/* Remaining Balance */}
-                    <div className="bg-destructive/10 rounded-lg p-3">
-                      <div className="flex justify-between items-center">
-                        <div>
-                          <span className="font-semibold text-destructive">ยอดค้างชำระ</span>
-                          <p className="text-xs text-destructive/80">อีก {(paymentOption === "installment3" ? 3 : 6) - 1} งวด</p>
-                        </div>
-                        <span className="text-xl font-bold text-destructive">
-                          ฿{(selectedCourse.price - getInstallmentAmount(selectedCourse.price, paymentOption === "installment3" ? 3 : 6)).toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
-                  </>
+                    ))}
+                  </div>
                 )}
+                <div className="flex justify-between border-t border-border pt-3 font-bold"><span>ยอดรวมตามแผน</span><span>฿{cartTotal.toLocaleString()}</span></div>
               </div>
+              <p className="text-xs text-muted-foreground">หน้านี้เป็นตัวอย่างตะกร้า ยังไม่มีการตัดเงินหรือสร้างการลงทะเบียนจริง</p>
             </div>
           )}
 
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setShowPaymentDialog(false)}>
+            <Button variant="outline" onClick={() => setShowCheckoutDialog(false)}>
               ยกเลิก
             </Button>
-            <Button onClick={handlePayment}>
-              <CheckCircle className="h-4 w-4 mr-2" />
-              ยืนยันชำระเงิน
+            <Button onClick={handleCheckoutAttempt} disabled={!cart.length}>
+              <CreditCard className="h-4 w-4 mr-2" />
+              ชำระผ่าน Stripe
             </Button>
           </DialogFooter>
         </DialogContent>
