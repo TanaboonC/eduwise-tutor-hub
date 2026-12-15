@@ -6,7 +6,6 @@ import {
   ArrowUpRight,
   Check,
   Clock3,
-  History,
   Layers3,
   Plus,
   Search,
@@ -51,7 +50,7 @@ const shortDate = (daysFromToday: number) => {
 
 const createDemoNotifications = (): PaymentNotification[] => [
   {
-    id: "math-2",
+    id: "1-math-2",
     tone: "due",
     title: "งวดที่ 2 คณิตศาสตร์ ครบกำหนดวันนี้",
     payTitle: "คณิตศาสตร์ งวดที่ 2",
@@ -62,7 +61,7 @@ const createDemoNotifications = (): PaymentNotification[] => [
     read: false,
   },
   {
-    id: "english-4",
+    id: "2-english-2",
     tone: "soon",
     title: "อีก 3 วัน ครบกำหนดงวด 2 ภาษาอังกฤษ ติวเข้มเนื้อหา ม.4",
     payTitle: "ภาษาอังกฤษ งวดที่ 2",
@@ -92,6 +91,8 @@ export default function RegistrationPage() {
   const [view, setView] = useState<"browse" | "checkout">("browse");
   const [notifications, setNotifications] = useState(createDemoNotifications);
   const [qrRequest, setQrRequest] = useState<QrPaymentRequest | null>(null);
+  const [paidKeys, setPaidKeys] = useState<string[]>([]);
+  const [paymentSelection, setPaymentSelection] = useState<string[]>([]);
   const [selectedSubject, setSelectedSubject] =
     useState<SubjectSelection | null>(null);
 
@@ -160,16 +161,50 @@ export default function RegistrationPage() {
     setView("checkout");
   };
 
+  const openPayments = (selection: string[] = []) => {
+    setPaymentSelection(selection);
+    setShowHistoryDialog(true);
+  };
+
   const handleQrPaid = (request: QrPaymentRequest) => {
+    const ids = request.itemIds ?? [request.id];
+    setPaidKeys((current) => [...new Set([...current, ...ids])]);
+    setPaymentSelection([]);
     setNotifications((current) =>
-      current.filter((notification) => notification.id !== request.id),
+      current.filter((notification) => !ids.includes(notification.id)),
     );
   };
+
+  const markAllRead = () =>
+    setNotifications((current) =>
+      current.map((notification) => ({ ...notification, read: true })),
+    );
 
   return (
     <StudentLayout
       title="ลงทะเบียนคอร์ส"
       description="เลือกซื้อทั้งคอร์สหรือรายวิชาที่สนใจ"
+      actions={
+        <>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-11 w-11 bg-card"
+            aria-label="การชำระเงินของฉัน"
+            title="การชำระเงินของฉัน"
+            onClick={() => openPayments()}
+          >
+            <Wallet className="h-5 w-5" />
+          </Button>
+          <PaymentNotificationBell
+            notifications={notifications}
+            onMarkAllRead={markAllRead}
+            onPay={(notification) => openPayments([notification.id])}
+            onCancelSubject={() => openPayments()}
+            onViewDetails={() => openPayments()}
+          />
+        </>
+      }
     >
       {view === "checkout" ? (
         <CheckoutFlow
@@ -182,7 +217,7 @@ export default function RegistrationPage() {
             setCart([]);
             setView("browse");
           }}
-          onOpenPayments={() => setShowHistoryDialog(true)}
+          onOpenPayments={() => openPayments()}
         />
       ) : (
         <>
@@ -202,36 +237,7 @@ export default function RegistrationPage() {
                 className="h-11 bg-card pl-10"
               />
             </div>
-            <div className="flex items-center justify-between gap-2 sm:justify-end">
-              <Button
-                variant="outline"
-                className="h-11 bg-card"
-                onClick={() => setShowHistoryDialog(true)}
-              >
-                <History className="mr-2 h-4 w-4" />
-                ดูการชำระเงินของฉัน
-              </Button>
-              <PaymentNotificationBell
-                notifications={notifications}
-                onMarkAllRead={() =>
-                  setNotifications((current) =>
-                    current.map((notification) => ({
-                      ...notification,
-                      read: true,
-                    })),
-                  )
-                }
-                onPay={(notification) =>
-                  setQrRequest({
-                    id: notification.id,
-                    title: notification.payTitle,
-                    detail: notification.payDetail,
-                    amount: notification.amount,
-                  })
-                }
-                onCancelSubject={() => setShowHistoryDialog(true)}
-                onViewDetails={() => setShowHistoryDialog(true)}
-              />
+            <div className="flex items-center justify-end gap-2">
               <div className="relative shrink-0">
                 <Button
                   variant="outline"
@@ -492,6 +498,8 @@ export default function RegistrationPage() {
         open={showHistoryDialog}
         onOpenChange={setShowHistoryDialog}
         onPay={setQrRequest}
+        paidKeys={paidKeys}
+        initialSelection={paymentSelection}
       />
       <QrPaymentDialog
         request={qrRequest}

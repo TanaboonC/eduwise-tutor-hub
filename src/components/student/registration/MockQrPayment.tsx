@@ -66,7 +66,14 @@ export function MockQrPayment({ amount, reference, onPaid }: MockQrPaymentProps)
   );
 }
 
-export type QrPaymentRequest = { id: string; title: string; detail: string; amount: number };
+export type QrPaymentRequest = {
+  id: string;
+  title: string;
+  detail: string;
+  amount: number;
+  /** รหัสงวดที่รวมอยู่ในการชำระครั้งนี้ (ถ้าไม่ระบุใช้ id) */
+  itemIds?: string[];
+};
 
 type QrPaymentDialogProps = {
   request: QrPaymentRequest | null;
