@@ -16,6 +16,8 @@ import { availableCourses, type Course, type CourseSubject } from "@/data/course
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
+import { splitInstallments } from "@/lib/installments";
+import type { QrPaymentRequest } from "./MockQrPayment";
 
 const getNextDemoCutoffDate = (day: number, monthsAhead = 0) => {
   const now = new Date();
@@ -64,13 +66,13 @@ const createInstallments = (
   const price = availableCourses
     .find((course) => course.id === courseId)
     ?.subjects.find((subject) => subject.id === subjectId)?.price ?? 0;
-  const regularAmount = Math.floor(price / count);
+  const amounts = splitInstallments(price, count);
 
   return Array.from({ length: count }, (_, index) => {
     const paid = index < paidCount;
     return {
       installment: index + 1,
-      amount: regularAmount + (index < price % count ? 1 : 0),
+      amount: amounts[index],
       status: paid ? "paid" : index + 1 === dueInstallment ? "due" : "pending",
       paidDate: paid ? demoPaidDates[index] : null,
       dueDate: paid ? demoPaidDates[index] : getNextDemoCutoffDate(25, Math.max(0, index - paidCount)),
@@ -135,6 +137,7 @@ const formatDate = (date: string) => new Date(date).toLocaleDateString("th-TH", 
 type RegistrationHistoryDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onPay: (request: QrPaymentRequest) => void;
 };
 
 type CancelSelection = {
@@ -142,7 +145,7 @@ type CancelSelection = {
   subject: CourseSubject;
 };
 
-export function RegistrationHistoryDialog({ open, onOpenChange }: RegistrationHistoryDialogProps) {
+export function RegistrationHistoryDialog({ open, onOpenChange, onPay }: RegistrationHistoryDialogProps) {
   const [cancelSelection, setCancelSelection] = useState<CancelSelection | null>(null);
   const [cancelledSubjects, setCancelledSubjects] = useState<string[]>([]);
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
@@ -268,7 +271,7 @@ export function RegistrationHistoryDialog({ open, onOpenChange }: RegistrationHi
                                 </div>
                                 <div className="flex flex-col gap-2 sm:flex-row">
                                   <Button size="sm" variant="outline" onClick={() => setCancelSelection({ course, subject })}>ยกเลิกรายวิชานี้</Button>
-                                  <Button size="sm" onClick={() => toast({ title: "การชำระยังเป็นต้นแบบ", description: `${subject.name} · งวดที่ ${nextInstallment.installment} · ฿${nextInstallment.amount.toLocaleString()} ยังไม่มีการเรียกเก็บเงินจริง` })}>
+                                  <Button size="sm" onClick={() => onPay({ id: `${key}-${nextInstallment.installment}`, title: `${subject.name} งวดที่ ${nextInstallment.installment}`, detail: course.name, amount: nextInstallment.amount })}>
                                     <CreditCard className="mr-1.5 h-3.5 w-3.5" />ชำระเงินเพื่อต่อคอร์สเรียน
                                   </Button>
                                 </div>
