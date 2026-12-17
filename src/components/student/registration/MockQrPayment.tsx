@@ -71,7 +71,7 @@ export type QrPaymentRequest = {
   title: string;
   detail: string;
   amount: number;
-  /** รหัสงวดที่รวมอยู่ในการชำระครั้งนี้ (ถ้าไม่ระบุใช้ id) */
+  /** รหัสรายวิชาที่รวมอยู่ในการชำระครั้งนี้ (ถ้าไม่ระบุใช้ id) */
   itemIds?: string[];
 };
 
@@ -103,7 +103,7 @@ export function QrPaymentDialog({ request, onClose, onPaid }: QrPaymentDialogPro
               </div>
               <p className="mt-4 text-3xl font-bold text-foreground">฿{request.amount.toLocaleString()}</p>
               <p className="mt-2 text-sm text-muted-foreground">
-                รับชำระ {request.title} แล้ว เรียนต่อได้ตามปกติ (ตัวอย่างนี้ยังไม่บันทึกรายการจริง)
+                รับชำระ {request.title} แล้ว เรียนต่อได้ถึงวันตัดรอบถัดไป (ตัวอย่างนี้ยังไม่บันทึกรายการจริง)
               </p>
               <Button className="mt-5 w-full" onClick={onClose}>ปิดหน้าต่าง</Button>
             </div>

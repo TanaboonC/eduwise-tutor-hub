@@ -14,6 +14,7 @@ export type Lesson = {
 export type CourseSubject = {
   id: SubjectId;
   name: string;
+  /** ราคาสมาชิกรายเดือนต่อวิชา */
   price: number;
   image: string;
   imageAlt: string;
@@ -27,6 +28,7 @@ export type Course = {
   id: number;
   name: string;
   teacher: string;
+  /** ราคารายเดือนรวมทุกวิชาก่อนส่วนลด */
   price: number;
   duration: string;
   description: string;
@@ -150,20 +152,20 @@ export const availableCourses: Course[] = [
     id: 1,
     name: "ตะลุยโจทย์ปัญหา ม.4",
     teacher: "อ.ประเสริฐ ศิริวัน",
-    price: 15000,
+    price: 5100,
     duration: "3 เดือน",
     description: "ฝึกคิด วิเคราะห์ และแก้โจทย์ครบ 3 วิชา พร้อมเทคนิคทำข้อสอบจากโจทย์คัดเลือก",
-    subjects: buildSubjects(1, 5000),
+    subjects: buildSubjects(1, 1700),
     features: ["เรียนสด", "ทดสอบประจำสัปดาห์", "เฉลยละเอียดทุก EP"],
   },
   {
     id: 2,
     name: "ติวเข้มเนื้อหา ม.4",
     teacher: "อ.นารี ทวีพงษ์",
-    price: 18000,
+    price: 4500,
     duration: "4 เดือน",
     description: "ปูพื้นฐานและเรียนเนื้อหาครบทั้ง 3 วิชา พร้อมตัวอย่าง เอกสาร และแบบฝึกหัดทบทวน",
-    subjects: buildSubjects(2, 6000),
+    subjects: buildSubjects(2, 1500),
     features: ["สรุปเนื้อหาทุก EP", "ประเมินรายสัปดาห์", "เอกสารประกอบการเรียน"],
   },
 ];

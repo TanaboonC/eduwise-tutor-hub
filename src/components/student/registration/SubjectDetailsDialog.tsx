@@ -144,8 +144,8 @@ export function SubjectDetailsDialog({ selection, inCart, onClose, onAddToCart }
 
             <div className="sticky bottom-0 flex flex-col gap-3 border-t border-border bg-card/95 p-4 backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-7">
               <div>
-                <p className="text-xs text-muted-foreground">ราคารายวิชา</p>
-                <p className="text-2xl font-bold text-primary">฿{selection.subject.price.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">สมาชิกรายเดือน</p>
+                <p className="text-2xl font-bold text-primary">฿{selection.subject.price.toLocaleString()}<span className="text-sm font-semibold text-muted-foreground"> /เดือน</span></p>
               </div>
               <Button
                 size="lg"
@@ -154,7 +154,7 @@ export function SubjectDetailsDialog({ selection, inCart, onClose, onAddToCart }
                 onClick={() => onAddToCart(selection.course, selection.subject)}
               >
                 {inCart ? <Check className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}
-                {inCart ? "อยู่ในตะกร้าแล้ว" : "เพิ่มรายวิชาลงตะกร้า"}
+                {inCart ? "อยู่ในตะกร้าแล้ว" : "สมัครสมาชิกวิชานี้"}
               </Button>
             </div>
           </>

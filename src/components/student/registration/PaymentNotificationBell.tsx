@@ -92,7 +92,7 @@ export function PaymentNotificationBell({
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Button size="sm" onClick={() => run(() => onPay(notification))}>
-                      ชำระเลย
+                      ต่ออายุเลย
                     </Button>
                     {notification.secondaryAction === "cancel" ? (
                       <Button
@@ -118,7 +118,7 @@ export function PaymentNotificationBell({
           <p className="px-5 py-10 text-center text-sm text-muted-foreground">ไม่มีการแจ้งเตือนค้างอยู่</p>
         )}
         <p className="border-t border-border px-5 py-3 text-xs text-muted-foreground">
-          หากชำระไม่ทันวันรับชำระวันสุดท้าย กรุณาติดต่อพี่ Mentor ทาง LINE
+          หากต่ออายุไม่ทันวันตัดรอบ กรุณาติดต่อพี่ Mentor ทาง LINE
         </p>
       </PopoverContent>
     </Popover>

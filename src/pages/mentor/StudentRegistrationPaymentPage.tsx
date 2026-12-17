@@ -10,6 +10,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/hooks/use-toast";
+import { defaultCycleSetting, updateRegistrationSettings, useRegistrationSettings } from "@/data/registrationSettings";
+import { cycleCharge, firstCycle, type Promotion } from "@/lib/subscription";
 import { 
   Plus, 
   Percent, 
@@ -39,32 +41,17 @@ const mockStudents = [
 ];
 
 const mockCourses = [
-  { id: "1", name: "ตะลุยโจทย์ปัญหา ม.4", price: 15000 },
-  { id: "2", name: "ติวเข้มเนื้อหา ม.4", price: 18000 },
+  { id: "1", name: "ตะลุยโจทย์ปัญหา ม.4", price: 5100 },
+  { id: "2", name: "ติวเข้มเนื้อหา ม.4", price: 4500 },
 ];
 
 const mockSubjects = [
-  { id: "m4-math", courseId: "1", name: "คณิตศาสตร์", price: 5000 },
-  { id: "m4-science", courseId: "1", name: "วิทยาศาสตร์", price: 5000 },
-  { id: "m4-english", courseId: "1", name: "ภาษาอังกฤษ", price: 5000 },
-  { id: "m4i-math", courseId: "2", name: "คณิตศาสตร์", price: 6000 },
-  { id: "m4i-science", courseId: "2", name: "วิทยาศาสตร์", price: 6000 },
-  { id: "m4i-english", courseId: "2", name: "ภาษาอังกฤษ", price: 6000 },
-];
-
-interface Promotion {
-  id: string;
-  name: string;
-  courseId: string;
-  minSubjects: number;
-  discountType: "percent" | "amount";
-  discountValue: number;
-  isActive: boolean;
-}
-
-const mockPromotions: Promotion[] = [
-  { id: "1", name: "ลงเรียน 3 วิชาลด 10%", courseId: "1", minSubjects: 3, discountType: "percent", discountValue: 10, isActive: true },
-  { id: "2", name: "ลงเรียน 2 วิชาลด 500 บาท", courseId: "2", minSubjects: 2, discountType: "amount", discountValue: 500, isActive: true },
+  { id: "m4-math", courseId: "1", name: "คณิตศาสตร์", price: 1700 },
+  { id: "m4-science", courseId: "1", name: "วิทยาศาสตร์", price: 1700 },
+  { id: "m4-english", courseId: "1", name: "ภาษาอังกฤษ", price: 1700 },
+  { id: "m4i-math", courseId: "2", name: "คณิตศาสตร์", price: 1500 },
+  { id: "m4i-science", courseId: "2", name: "วิทยาศาสตร์", price: 1500 },
+  { id: "m4i-english", courseId: "2", name: "ภาษาอังกฤษ", price: 1500 },
 ];
 
 interface PaymentRecord {
@@ -74,6 +61,7 @@ interface PaymentRecord {
   courseName: string;
   totalAmount: number;
   paidAmount: number;
+  /** full = สมัครสมาชิกรอบแรก, installment = ต่ออายุรายเดือน */
   paymentType: "full" | "installment";
   installments?: number;
   currentInstallment?: number;
@@ -88,8 +76,8 @@ const mockPayments: PaymentRecord[] = [
     studentId: "S001", 
     studentName: "สมชาย ใจดี", 
     courseName: "ตะลุยโจทย์ปัญหา ม.4",
-    totalAmount: 15000,
-    paidAmount: 15000,
+    totalAmount: 5100,
+    paidAmount: 3291,
     paymentType: "full",
     status: "pending",
     slipImage: "https://via.placeholder.com/300x400?text=Payment+Slip",
@@ -100,11 +88,10 @@ const mockPayments: PaymentRecord[] = [
     studentId: "S002", 
     studentName: "สมหญิง รักเรียน", 
     courseName: "ติวเข้มเนื้อหา ม.4",
-    totalAmount: 18000,
-    paidAmount: 6000,
+    totalAmount: 4500,
+    paidAmount: 4200,
     paymentType: "installment",
-    installments: 3,
-    currentInstallment: 1,
+    currentInstallment: 2,
     status: "approved",
     slipImage: "https://via.placeholder.com/300x400?text=Payment+Slip",
     paymentDate: "2024-01-10"
@@ -114,11 +101,10 @@ const mockPayments: PaymentRecord[] = [
     studentId: "S003", 
     studentName: "วิชัย เก่งมาก", 
     courseName: "ตะลุยโจทย์ปัญหา ม.4",
-    totalAmount: 15000,
-    paidAmount: 5000,
+    totalAmount: 1700,
+    paidAmount: 1700,
     paymentType: "installment",
-    installments: 6,
-    currentInstallment: 2,
+    currentInstallment: 3,
     status: "pending",
     slipImage: "https://via.placeholder.com/300x400?text=Payment+Slip",
     paymentDate: "2024-01-12"
@@ -127,13 +113,12 @@ const mockPayments: PaymentRecord[] = [
 
 export default function StudentRegistrationPaymentPage() {
   const [activeTab, setActiveTab] = useState("promotions");
-  const [promotions, setPromotions] = useState<Promotion[]>(mockPromotions);
+  const settings = useRegistrationSettings();
+  const promotions = settings.promotions;
+  const setPromotions = (next: Promotion[]) => updateRegistrationSettings(current => ({ ...current, promotions: next }));
   const [payments, setPayments] = useState<PaymentRecord[]>(mockPayments);
-  const [coursePaymentSettings, setCoursePaymentSettings] = useState<Record<string, { cutoffDay: number; reminderDays: number }>>({
-    "1": { cutoffDay: 25, reminderDays: 7 },
-    "2": { cutoffDay: 25, reminderDays: 7 },
-  });
-  
+  const coursePaymentSettings = settings.courses;
+
   // Promotion form states
   const [showPromotionDialog, setShowPromotionDialog] = useState(false);
   const [promotionName, setPromotionName] = useState("");
@@ -141,6 +126,7 @@ export default function StudentRegistrationPaymentPage() {
   const [promotionMinSubjects, setPromotionMinSubjects] = useState("");
   const [promotionDiscountType, setPromotionDiscountType] = useState<"percent" | "amount">("percent");
   const [promotionDiscountValue, setPromotionDiscountValue] = useState("");
+  const [promotionCode, setPromotionCode] = useState("");
 
   // Registration form states
   const [selectedStudent, setSelectedStudent] = useState("");
@@ -149,8 +135,6 @@ export default function StudentRegistrationPaymentPage() {
   const [selectedPromotion, setSelectedPromotion] = useState("");
   const [manualDiscountType, setManualDiscountType] = useState<"percent" | "amount">("percent");
   const [manualDiscountValue, setManualDiscountValue] = useState("");
-  const [paymentType, setPaymentType] = useState<"full" | "installment">("full");
-  const [installmentCount, setInstallmentCount] = useState("3");
 
   // Payment verification states
   const [searchQuery, setSearchQuery] = useState("");
@@ -183,7 +167,8 @@ export default function StudentRegistrationPaymentPage() {
   }
   
   const total = Math.max(0, subtotal - discount);
-  const installmentAmount = total / parseInt(installmentCount);
+  const selectedCycle = firstCycle(new Date(), (coursePaymentSettings[selectedCourse] ?? defaultCycleSetting).cutoffDay);
+  const firstCharge = cycleCharge(total, selectedCycle);
 
   // Filter payments
   const filteredPayments = payments.filter(p => {
@@ -206,6 +191,7 @@ export default function StudentRegistrationPaymentPage() {
       minSubjects: parseInt(promotionMinSubjects),
       discountType: promotionDiscountType,
       discountValue: parseFloat(promotionDiscountValue),
+      ...(promotionCode.trim() && { code: promotionCode.trim().toUpperCase() }),
       isActive: true
     };
 
@@ -221,6 +207,7 @@ export default function StudentRegistrationPaymentPage() {
     setPromotionMinSubjects("");
     setPromotionDiscountType("percent");
     setPromotionDiscountValue("");
+    setPromotionCode("");
   };
 
   const handleDeletePromotion = (id: string) => {
@@ -251,7 +238,7 @@ export default function StudentRegistrationPaymentPage() {
       toast({ title: "กรุณาเลือกนักเรียน คอร์ส และรายวิชา", variant: "destructive" });
       return;
     }
-    const paidAmount = paymentType === "full" ? total : Math.ceil(installmentAmount);
+    const paidAmount = firstCharge;
     setPayments(current => [{
       id: `manual-${Date.now()}`,
       studentId: student.id,
@@ -259,8 +246,7 @@ export default function StudentRegistrationPaymentPage() {
       courseName: `${course.name} · ${selectedSubjectDetails.map(subject => subject.name).join(", ")}`,
       totalAmount: total,
       paidAmount,
-      paymentType,
-      ...(paymentType === "installment" && { installments: Number(installmentCount), currentInstallment: 1 }),
+      paymentType: "full",
       status: "approved",
       paymentDate: new Date().toISOString().slice(0, 10),
     }, ...current]);
@@ -269,17 +255,14 @@ export default function StudentRegistrationPaymentPage() {
   };
 
   const updateCourseSetting = (courseId: string, field: "cutoffDay" | "reminderDays", value: number) => {
-    setCoursePaymentSettings(current => ({
+    updateRegistrationSettings(current => ({
       ...current,
-      [courseId]: {
-        ...(current[courseId] ?? { cutoffDay: 25, reminderDays: 7 }),
-        [field]: value,
-      },
+      courses: { ...current.courses, [courseId]: { ...(current.courses[courseId] ?? defaultCycleSetting), [field]: value } },
     }));
   };
 
   const saveCourseSettings = () => {
-    toast({ title: "บันทึกค่าตัวอย่างแล้ว", description: "ค่านี้ยังไม่เชื่อมฐานข้อมูล จึงหายเมื่อรีเฟรชหน้า" });
+    toast({ title: "บันทึกค่าตัวอย่างแล้ว", description: "หน้านักเรียนใช้ค่านี้ทันที แต่ยังไม่เชื่อมฐานข้อมูล จึงหายเมื่อรีเฟรชหน้า" });
   };
 
   const handleViewSlip = (payment: PaymentRecord) => {
@@ -334,7 +317,7 @@ export default function StudentRegistrationPaymentPage() {
           </TabsTrigger>
           <TabsTrigger value="payment-settings" className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4" />
-            ตั้งค่าวันชำระ
+            ตั้งค่ารอบสมาชิก
           </TabsTrigger>
         </TabsList>
 
@@ -358,6 +341,7 @@ export default function StudentRegistrationPaymentPage() {
                     <TableHead>ชื่อโปรโมชั่น</TableHead>
                     <TableHead>คอร์ส</TableHead>
                     <TableHead>เงื่อนไข</TableHead>
+                    <TableHead>โค้ดส่วนลด</TableHead>
                     <TableHead>ส่วนลด</TableHead>
                     <TableHead>สถานะ</TableHead>
                     <TableHead className="text-right">จัดการ</TableHead>
@@ -370,16 +354,23 @@ export default function StudentRegistrationPaymentPage() {
                       <TableRow key={promo.id}>
                         <TableCell className="font-medium">{promo.name}</TableCell>
                         <TableCell>{course?.name}</TableCell>
-                        <TableCell>ลงทะเบียนขั้นต่ำ {promo.minSubjects} วิชา</TableCell>
+                        <TableCell>สมัครพร้อมกันขั้นต่ำ {promo.minSubjects} วิชา</TableCell>
+                        <TableCell>{promo.code ? <Badge variant="outline" className="font-mono">{promo.code}</Badge> : <span className="text-sm text-muted-foreground">ลดอัตโนมัติ</span>}</TableCell>
                         <TableCell>
                           {promo.discountType === "percent" 
                             ? `${promo.discountValue}%` 
-                            : `${promo.discountValue.toLocaleString()} บาท`}
+                            : `${promo.discountValue.toLocaleString()} บาท/เดือน`}
                         </TableCell>
                         <TableCell>
-                          <Badge className={promo.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}>
-                            {promo.isActive ? "ใช้งาน" : "ปิดใช้งาน"}
-                          </Badge>
+                          <button
+                            type="button"
+                            aria-label={`${promo.isActive ? "ปิด" : "เปิด"}ใช้งานโปรโมชั่น ${promo.name}`}
+                            onClick={() => setPromotions(promotions.map(item => item.id === promo.id ? { ...item, isActive: !item.isActive } : item))}
+                          >
+                            <Badge className={promo.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}>
+                              {promo.isActive ? "ใช้งาน" : "ปิดใช้งาน"}
+                            </Badge>
+                          </button>
                         </TableCell>
                         <TableCell className="text-right">
                           <Button 
@@ -536,54 +527,16 @@ export default function StudentRegistrationPaymentPage() {
                     </div>
                   )}
                   <div className="border-t pt-2 mt-2 flex justify-between font-bold text-lg">
-                    <span>รวมทั้งสิ้น</span>
+                    <span>รวมต่อเดือน</span>
                     <span className="text-primary">{total.toLocaleString()} บาท</span>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label>รูปแบบการชำระเงิน</Label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button 
-                      variant={paymentType === "full" ? "default" : "outline"}
-                      onClick={() => setPaymentType("full")}
-                      className="h-auto py-3"
-                    >
-                      <div className="text-center">
-                        <div className="font-medium">ชำระเต็มจำนวน</div>
-                        <div className="text-sm opacity-80">{total.toLocaleString()} บาท</div>
-                      </div>
-                    </Button>
-                    <Button 
-                      variant={paymentType === "installment" ? "default" : "outline"}
-                      onClick={() => setPaymentType("installment")}
-                      className="h-auto py-3"
-                    >
-                      <div className="text-center">
-                        <div className="font-medium">ผ่อนชำระ</div>
-                        <div className="text-sm opacity-80">แบ่งจ่าย</div>
-                      </div>
-                    </Button>
-                  </div>
-                </div>
-
-                {paymentType === "installment" && (
-                  <div className="space-y-2">
-                    <Label>จำนวนงวด</Label>
-                    <Select value={installmentCount} onValueChange={setInstallmentCount}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="3">3 งวด - งวดละ {(total / 3).toLocaleString(undefined, { maximumFractionDigits: 0 })} บาท</SelectItem>
-                        <SelectItem value="6">6 งวด - งวดละ {(total / 6).toLocaleString(undefined, { maximumFractionDigits: 0 })} บาท</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <div className="p-3 bg-blue-50 rounded-lg text-sm">
-                      <div className="font-medium text-blue-800">รายละเอียดการผ่อนชำระ</div>
-                      <div className="text-blue-600 mt-1">
-                        จำนวน {installmentCount} งวด งวดละ {installmentAmount.toLocaleString(undefined, { maximumFractionDigits: 0 })} บาท
-                      </div>
+                {!!selectedCourse && (
+                  <div className="p-3 bg-blue-50 rounded-lg text-sm">
+                    <div className="font-medium text-blue-800">สมาชิกรายเดือน · รอบแรกถึง {selectedCycle.end.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" })}</div>
+                    <div className="text-blue-600 mt-1">
+                      {selectedCycle.kind === "full" ? "เต็มรอบ" : selectedCycle.kind === "prorated" ? `คิดตามจริง ${selectedCycle.days} จาก ${selectedCycle.cycleDays} วัน` : `เหลือ ${selectedCycle.days} วัน จึงรวมรอบถัดไปอีก 1 รอบ`} · ยอดรอบแรก {firstCharge.toLocaleString()} บาท · รอบถัดไป {total.toLocaleString()} บาท/เดือน
                     </div>
                   </div>
                 )}
@@ -599,20 +552,20 @@ export default function StudentRegistrationPaymentPage() {
         <TabsContent value="payment-settings">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><BellRing className="h-5 w-5" />กำหนดวันตัดยอดและแจ้งเตือนรายคอร์ส</CardTitle>
-              <p className="text-sm text-muted-foreground">ตั้งวันครบกำหนดของแต่ละเดือน และจำนวนวันที่แจ้งเตือนนักเรียนล่วงหน้า</p>
+              <CardTitle className="flex items-center gap-2"><BellRing className="h-5 w-5" />กำหนดวันตัดรอบสมาชิกและแจ้งเตือนรายคอร์ส</CardTitle>
+              <p className="text-sm text-muted-foreground">วันตัดรอบคือวันสุดท้ายที่สมาชิกรอบนั้นเรียนได้และต้องต่ออายุ นักเรียนที่สมัครกลางรอบจ่ายเฉพาะวันที่เหลือถึงวันตัดรอบ</p>
             </CardHeader>
             <CardContent className="space-y-4">
               {mockCourses.map(course => {
-                const settings = coursePaymentSettings[course.id] ?? { cutoffDay: 25, reminderDays: 7 };
+                const settings = coursePaymentSettings[course.id] ?? defaultCycleSetting;
                 return (
                   <div key={course.id} className="rounded-xl border border-border p-4 grid md:grid-cols-[minmax(0,1fr)_180px_180px] gap-4 items-end">
                     <div className="md:pb-2">
                       <p className="font-semibold">{course.name}</p>
-                      <p className="text-sm text-muted-foreground">ยอดรวมตัวอย่าง ฿{course.price.toLocaleString()}</p>
+                      <p className="text-sm text-muted-foreground">3 วิชา ฿{course.price.toLocaleString()}/เดือน (ตัวอย่าง)</p>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor={`cutoff-${course.id}`}>วันตัดยอดรายเดือน</Label>
+                      <Label htmlFor={`cutoff-${course.id}`}>วันตัดรอบสมาชิก</Label>
                       <Input id={`cutoff-${course.id}`} type="number" min="1" max="31" value={settings.cutoffDay} onChange={event => updateCourseSetting(course.id, "cutoffDay", Math.min(31, Math.max(1, Number(event.target.value) || 1)))} />
                       <p className="text-xs text-muted-foreground">เดือนที่ไม่มีวันดังกล่าว ใช้วันสุดท้ายของเดือน</p>
                     </div>
@@ -705,10 +658,10 @@ export default function StudentRegistrationPaymentPage() {
                       <TableCell>{payment.paidAmount.toLocaleString()} บาท</TableCell>
                       <TableCell>
                         {payment.paymentType === "full" ? (
-                          <Badge variant="outline">ชำระเต็ม</Badge>
+                          <Badge variant="outline">สมัครรอบแรก</Badge>
                         ) : (
                           <Badge variant="outline">
-                            งวดที่ {payment.currentInstallment}/{payment.installments}
+                            ต่ออายุรอบที่ {payment.currentInstallment}
                           </Badge>
                         )}
                       </TableCell>
@@ -798,6 +751,17 @@ export default function StudentRegistrationPaymentPage() {
                 onChange={(e) => setPromotionDiscountValue(e.target.value)}
                 placeholder={promotionDiscountType === "percent" ? "%" : "บาท"}
               />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="promotion-code">โค้ดส่วนลด (ไม่บังคับ)</Label>
+              <Input
+                id="promotion-code"
+                value={promotionCode}
+                onChange={(e) => setPromotionCode(e.target.value)}
+                placeholder="เช่น EARLY200"
+                className="uppercase"
+              />
+              <p className="text-xs text-muted-foreground">เว้นว่าง = ลดอัตโนมัติเมื่อครบจำนวนวิชา · ใส่โค้ด = นักเรียนต้องกรอกโค้ดตอนชำระเงิน และลดเฉพาะการชำระครั้งนั้น</p>
             </div>
           </div>
           <DialogFooter>
@@ -892,33 +856,17 @@ export default function StudentRegistrationPaymentPage() {
                   <span className="font-medium">{selectedPayment.courseName}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">ยอดรวมทั้งหมด</span>
+                  <span className="text-muted-foreground">ราคาสมาชิกต่อเดือน</span>
                   <span className="font-medium">{selectedPayment.totalAmount.toLocaleString()} บาท</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">ประเภทการชำระ</span>
                   <span className="font-medium">
                     {selectedPayment.paymentType === "full" 
-                      ? "ชำระเต็มจำนวน" 
-                      : `ผ่อนชำระ ${selectedPayment.installments} งวด`}
+                      ? "สมัครสมาชิกรอบแรก" 
+                      : `ต่ออายุสมาชิกรายเดือน รอบที่ ${selectedPayment.currentInstallment}`}
                   </span>
                 </div>
-                {selectedPayment.paymentType === "installment" && (
-                  <>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">งวดที่ชำระ</span>
-                      <span className="font-medium">
-                        {selectedPayment.currentInstallment} / {selectedPayment.installments}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">ยอดต่องวด</span>
-                      <span className="font-medium">
-                        {(selectedPayment.totalAmount / (selectedPayment.installments || 1)).toLocaleString(undefined, { maximumFractionDigits: 0 })} บาท
-                      </span>
-                    </div>
-                  </>
-                )}
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">ยอดที่ชำระล่าสุด</span>
                   <span className="font-medium text-green-600">{selectedPayment.paidAmount.toLocaleString()} บาท</span>
